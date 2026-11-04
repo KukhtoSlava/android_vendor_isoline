@@ -1,0 +1,56 @@
+repo: /aosp/lineage
+lunch: lineage_isoline_instantnoodle-cp2a-userdebug
+
+directories:
+  include:
+    # Isoline product, overlays, apps, sepolicy
+    - vendor/isoline
+    # Forks (branch isoline)
+    - frameworks/base/packages/SystemUI
+    - frameworks/base/packages/SettingsLib
+    - frameworks/base/packages/SettingsProvider
+    - frameworks/base/packages/overlays
+    - frameworks/base/core/java
+    - frameworks/base/core/res
+    - frameworks/base/services/core
+    - packages/apps/Launcher3
+    # Next roadmap stages (Settings section, setup wizard, OTA, slider)
+    - packages/apps/Settings
+    - packages/apps/SetupWizard
+    - packages/apps/Updater
+    - hardware/oplus
+    - device/oneplus/instantnoodle
+    - device/oneplus/sm8250-common
+    - vendor/lineage/config
+  exclude:
+    - .repo
+    - out
+    - prebuilts
+    - external
+    - cts
+    - test
+    - tests
+    # Tests and fixtures do not compile against Lineage's SystemUI changes
+    - frameworks/base/packages/SystemUI/tests
+    - frameworks/base/packages/SystemUI/multivalentTests
+
+modules:
+  include: []
+  # Not shipped and broken upstream: the product installs Launcher3QuickStep,
+  # the plain Launcher3 variant misses SettingsBasePreferenceFragment.
+  exclude:
+    - Launcher3
+    - SystemUI_test_fixtures
+
+test_sources: []
+
+other_languages:
+  - cpp
+
+build_config:
+  flags:
+    - -j8
+  env:
+    # soong_build peaks at ~20 GB on this tree; honoured thanks to the
+    # build/soong branch autobox-soong-gc-env.
+    GOMEMLIMIT: 20GiB

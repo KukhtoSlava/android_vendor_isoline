@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+
+  <!-- Isoline: the vendor repo (branch main) and the forks (branch isoline).
+       A copy of this file is kept in vendor/isoline/manifests/isoline.xml. -->
+  <remote name="isoline"
+          fetch="https://github.com/KukhtoSlava" />
+
+  <project path="vendor/isoline"
+           name="android_vendor_isoline"
+           remote="isoline"
+           revision="main" />
+
+  <remove-project name="LineageOS/android_frameworks_base" />
+  <project path="frameworks/base"
+           name="android_frameworks_base"
+           remote="isoline"
+           revision="isoline"
+           groups="pdk-cw-fs,pdk-fs,sysui-studio" />
+
+  <remove-project name="LineageOS/android_packages_apps_Launcher3" />
+  <project path="packages/apps/Launcher3"
+           name="android_packages_apps_Launcher3"
+           remote="isoline"
+           revision="isoline"
+           groups="pdk-fs,sysui-studio,pdk-cw-tvc" />
+
+</manifest>
