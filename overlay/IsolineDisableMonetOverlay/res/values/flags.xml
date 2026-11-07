@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Turn off SystemUI's Monet / dynamic-color engine. Read once at SystemUI
+         start (Flags.kt: resourceBooleanFlag(R.bool.flag_monet)); requires reboot. -->
+    <bool name="flag_monet">false</bool>
+</resources>

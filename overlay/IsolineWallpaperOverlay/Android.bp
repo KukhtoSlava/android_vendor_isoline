@@ -1,0 +1,16 @@
+//
+// Copyright (C) 2026 The Isoline Project
+// SPDX-License-Identifier: Apache-2.0
+//
+// Replaces the framework default wallpaper (drawable-nodpi/default_wallpaper.png,
+// used when no user wallpaper is set / after a reset) with the Isoline acid
+// wallpaper. Static RRO on "android".
+//
+// Both variants (dark/lime and light/pink) are bundled in Cockpit, which sets
+// the one matching the theme while the wallpaper is ours (docs/steps/04).
+//
+
+runtime_resource_overlay {
+    name: "IsolineWallpaperOverlay",
+    product_specific: true,
+}

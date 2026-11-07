@@ -1,0 +1,12 @@
+//
+// Copyright (C) 2026 The Isoline Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+runtime_resource_overlay {
+    name: "IsolineColorsOverlay",
+    // Top-priority palette overlay of Lineage's pure-black toggle: it would replace
+    // our neutral colors in the dark theme.
+    overrides: ["LineageBlackTheme"],
+    product_specific: true,
+}
