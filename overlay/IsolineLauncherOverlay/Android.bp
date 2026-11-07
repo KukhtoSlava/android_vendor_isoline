@@ -1,0 +1,16 @@
+//
+// Name and icon of com.android.launcher3: the APK holds Cockpit, so it is shown
+// as Cockpit instead of Trebuchet.
+//
+
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+runtime_resource_overlay {
+    name: "IsolineLauncherOverlay",
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+    sdk_version: "current",
+    product_specific: true,
+}

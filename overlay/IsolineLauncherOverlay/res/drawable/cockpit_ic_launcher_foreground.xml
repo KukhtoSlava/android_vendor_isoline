@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cockpit launcher icon - a speedometer gauge on the 108dp adaptive canvas.
+     Art stays inside the ~66dp safe zone (roughly viewport 22..86). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- gauge arc: ~250deg sweep, open at the bottom -->
+    <path
+        android:strokeColor="#FFC4F94F"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M39,75 A26,26 0 1 1 69,75" />
+
+    <!-- scale marks -->
+    <path
+        android:fillColor="#FFC4F94F"
+        android:pathData="M54,28 m-2.4,0 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0 Z" />
+    <path
+        android:fillColor="#FFC4F94F"
+        android:pathData="M31.5,41 m-2.4,0 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0 Z" />
+    <path
+        android:fillColor="#FFC4F94F"
+        android:pathData="M76.5,41 m-2.4,0 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0 Z" />
+
+    <!-- needle, pointing to the upper-right -->
+    <path
+        android:fillColor="#FFC4F94F"
+        android:pathData="M72,38 L52,56.5 L56.5,52 Z" />
+
+    <!-- hub -->
+    <path
+        android:fillColor="#FFC4F94F"
+        android:pathData="M54,54 m-5.5,0 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0 Z" />
+    <path
+        android:fillColor="#FF0E1A12"
+        android:pathData="M54,54 m-2,0 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 Z" />
+</vector>

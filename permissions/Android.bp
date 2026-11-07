@@ -1,0 +1,16 @@
+//
+// Privileged permission allowlists for Isoline apps.
+//
+
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+// Launcher3QuickStep is in /system_ext/priv-app, so its allowlist must be in
+// /system_ext/etc/permissions as well.
+prebuilt_etc {
+    name: "privapp-permissions-isoline-launcher.xml",
+    src: "privapp-permissions-isoline-launcher.xml",
+    sub_dir: "permissions",
+    system_ext_specific: true,
+}

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Launcher name, shown in Settings and the system app list. -->
+    <string name="cockpit_app_name">Cockpit</string>
+
+    <!-- ==================== App drawer ==================== -->
+    <string name="drawer_title">Apps</string>
+    <string name="drawer_open_settings">Launcher settings</string>
+    <string name="drawer_search_hint">Search apps or package</string>
+    <string name="drawer_loading">Loading apps…</string>
+    <string name="drawer_no_results">No apps match your search</string>
+
+    <!-- ==================== Long-press app actions ==================== -->
+    <string name="app_action_info">App info</string>
+    <string name="app_action_copy_package">Copy package name</string>
+    <string name="app_action_inspect">Activities (dev/pentest)</string>
+    <string name="app_action_uninstall">Uninstall</string>
+    <!-- Toast confirming a copy; %1$s is the package name. -->
+    <string name="app_package_copied">Copied %1$s</string>
+
+    <!-- ==================== Uninstall confirmation ==================== -->
+    <!-- %1$d is the number of apps to be uninstalled. -->
+    <plurals name="uninstall_confirm_title">
+        <item quantity="one">Uninstall app?</item>
+        <item quantity="other">Uninstall %1$d apps?</item>
+    </plurals>
+    <string name="uninstall_confirm_apps_fallback">Selected apps</string>
+
+    <!-- ==================== Generic ==================== -->
+    <string name="action_cancel">Cancel</string>
+    <string name="navigate_back">Back</string>
+
+    <!-- ==================== Settings ==================== -->
+    <string name="settings_title">Settings</string>
+
+    <string name="settings_home_app_header">Home app</string>
+    <string name="settings_home_app_summary">Cockpit is the default home app, but you can switch to any other launcher at any time. Your choice is kept.</string>
+    <string name="settings_home_app_change">Change default launcher</string>
+
+    <string name="settings_layout_header">Layout</string>
+    <string name="settings_layout_minimal_summary">Text-only app list — no icons, no distractions.</string>
+    <string name="settings_layout_list_summary">Settings-style list — icon on the left, app name on the right.</string>
+
+    <string name="settings_grid_header">Grid</string>
+    <string name="settings_grid_columns">Columns</string>
+    <string name="settings_grid_columns_decrease">Fewer columns</string>
+    <string name="settings_grid_columns_increase">More columns</string>
+    <string name="settings_grid_icon_size">Icon size</string>
+    <string name="settings_grid_icon_shape">Icon shape</string>
+
+    <string name="settings_icon_filter_header">Icon filter</string>
+
+    <string name="settings_wallpaper_header">Wallpaper</string>
+    <string name="settings_wallpaper_system_picker">System wallpaper picker</string>
+    <string name="settings_wallpaper_from_gallery">Choose from gallery</string>
+    <string name="wallpaper_target_title">Apply wallpaper to</string>
+    <string name="wallpaper_target_home">Home screen</string>
+    <string name="wallpaper_target_lock">Lock screen</string>
+    <string name="wallpaper_target_both">Both</string>
+    <string name="wallpaper_applied">Wallpaper applied</string>
+    <string name="wallpaper_apply_failed">Couldn\'t apply wallpaper</string>
+
+    <string name="settings_theme_wallpaper_header">Theme wallpaper</string>
+    <string name="settings_auto_theme_wallpaper">Auto theme wallpaper</string>
+    <string name="settings_auto_theme_wallpaper_summary">Switch between the light and dark Isoline wallpaper with the system theme. Stops the moment you set your own wallpaper.</string>
+    <string name="settings_auto_theme_wallpaper_lock">Also change the lock screen</string>
+    <string name="settings_reset_isoline_wallpaper">Reset to Isoline wallpaper</string>
+
+    <!-- ==================== Drawer layout modes ==================== -->
+    <string name="layout_mode_grid">Grid</string>
+    <string name="layout_mode_minimal">Minimal</string>
+    <string name="layout_mode_list">List</string>
+
+    <!-- ==================== Icon size ==================== -->
+    <string name="icon_size_small">Small</string>
+    <string name="icon_size_medium">Medium</string>
+    <string name="icon_size_large">Large</string>
+
+    <!-- ==================== Icon shape ==================== -->
+    <string name="icon_shape_system">System</string>
+    <string name="icon_shape_circle">Circle</string>
+    <string name="icon_shape_squircle">Squircle</string>
+    <string name="icon_shape_rounded">Rounded</string>
+
+    <!-- ==================== Icon filter ==================== -->
+    <string name="icon_filter_none">None</string>
+    <string name="icon_filter_grayscale">Grayscale</string>
+    <string name="icon_filter_desaturated">Desaturated</string>
+    <string name="icon_filter_sepia">Sepia</string>
+
+    <!-- ==================== App inspector (developer tool) ==================== -->
+    <!-- Only prose copy is translated here; diagnostic tokens shown in badges
+         (exported, cleartext, granted, …) stay as literal technical terms. -->
+    <string name="inspector_export_apk">Export APK</string>
+    <string name="inspector_export_apk_failed">Couldn\'t export APK</string>
+    <!-- %1$d total permissions, %2$d of them dangerous and granted. -->
+    <string name="inspector_permissions_title">Permissions (%1$d) · %2$d dangerous granted</string>
+    <!-- %1$d is the number of exported components. -->
+    <string name="inspector_exported_components_title">Exported components (%1$d)</string>
+    <!-- %1$d is the number of activities. -->
+    <string name="inspector_activities_title">Activities (%1$d)</string>
+    <string name="inspector_activity_launch_failed">Couldn\'t launch (not exported or permission denied)</string>
+
+    <string name="inspector_field_package">Package</string>
+    <string name="inspector_field_version">Version</string>
+    <string name="inspector_field_sdk">SDK</string>
+    <string name="inspector_field_uid">UID</string>
+    <string name="inspector_field_installer">Installer</string>
+    <string name="inspector_field_installed">Installed</string>
+    <string name="inspector_field_updated">Updated</string>
+    <string name="inspector_field_signature">SHA-256</string>
+    <string name="inspector_field_apk">APK</string>
+    <string name="inspector_installer_unknown">sideloaded / unknown</string>
+</resources>

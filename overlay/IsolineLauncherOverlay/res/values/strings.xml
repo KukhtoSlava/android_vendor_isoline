@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app label of com.android.launcher3, shown in Settings and in the home
+         app picker. The APK is Cockpit now, not Trebuchet. The manifest label is
+         @string/derived_app_name -> @string/lineageos_app_name, and the package
+         parser stores the end of that chain, so both names are overridden. -->
+    <string name="derived_app_name" translatable="false">Cockpit</string>
+    <string name="lineageos_app_name" translatable="false">Cockpit</string>
+</resources>

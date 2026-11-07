@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Merged into Launcher3QuickStep (package com.android.launcher3), where this is
+     the only HOME activity. Gestures and Recents stay in the same APK. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.isoline.cockpit">
+
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- To tell the never-set default wallpaper from one the user set (AppRepository.
+         isDefaultWallpaper). Privileged: allowlisted in vendor/isoline/permissions. -->
+    <uses-permission android:name="android.permission.READ_WALLPAPER_INTERNAL" />
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application>
+        <!-- No android:priority: a priority above 0 makes this the HOME role holder
+             during SetupWizard, which wedges first boot. -->
+        <activity
+            android:name="org.isoline.cockpit.MainActivity"
+            android:label="@string/cockpit_app_name"
+            android:icon="@mipmap/cockpit_ic_launcher"
+            android:roundIcon="@mipmap/cockpit_ic_launcher_round"
+            android:theme="@style/Theme.Cockpit"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:clearTaskOnLaunch="true"
+            android:stateNotNeeded="true"
+            android:resumeWhilePausing="true"
+            android:resizeableActivity="true"
+            android:taskAffinity=""
+            android:windowSoftInputMode="adjustNothing"
+            android:configChanges="keyboard|keyboardHidden|mcc|mnc|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Shares extracted APKs from cache (see AppRepository.shareApk). -->
+        <provider
+            android:name="org.isoline.cockpit.data.CockpitFileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+</manifest>

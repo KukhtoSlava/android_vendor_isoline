@@ -1,0 +1,22 @@
+Vendored from UmainLauncher.
+
+upstream-repo:   https://github.com/jacksonfdam/UmainLauncher
+upstream-branch: main
+upstream-commit: 10fa949f2eb91d9c8461e178212774aa98fef0fd
+upstream-date:   2026-08-04
+vendored-on:     2026-08-31
+license:         NONE DECLARED - see NOTICE.md
+
+Kotlin + Jetpack Compose home launcher. All dependencies are AndroidX and present
+as platform prebuilts, so the Soong port (Android.bp) is straightforward - no
+native code, no AIDL, no flavors, no annotation processors. Compose is enabled
+automatically by Soong when androidx.compose.runtime_runtime is a static_lib.
+
+Isoline copy:    taken from KukhtoSlava/cockpit-launcher f118e79 (the DriveDeck
+                 fork of the above) on 2026-11-07, moved to vendor/isoline/apps/Cockpit.
+
+Refresh from upstream (manual merge, the layout and names differ):
+  git clone https://github.com/jacksonfdam/UmainLauncher /tmp/uml
+  # app/src/main/java/com/umain/launcher -> src/org/isoline/cockpit (package renamed)
+  # app/src/main/res                     -> res (app_name, ic_launcher* renamed to cockpit_*)
+  # then re-apply the Isoline changes listed in docs/steps/04-cockpit-launcher.md

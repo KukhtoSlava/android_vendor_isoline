@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Privileged permissions for com.android.launcher3, which also holds Cockpit
+     (vendor/isoline/apps/Cockpit). Launcher3 is not platform-signed, so a
+     signature|privileged permission needs this allowlist entry.
+-->
+<permissions>
+    <privapp-permissions package="com.android.launcher3">
+        <!-- AppRepository.isDefaultWallpaper: tell the never-set default
+             wallpaper from one the user set. -->
+        <permission name="android.permission.READ_WALLPAPER_INTERNAL" />
+    </privapp-permissions>
+</permissions>

@@ -1,0 +1,47 @@
+//
+// Cockpit: the Isoline home screen (Kotlin + Compose, a UmainLauncher fork, see
+// UPSTREAM and NOTICE.md). A library, not an app: it is linked into
+// Launcher3QuickStep, so one APK holds the home screen, Recents and gestures.
+//
+
+package {
+    default_applicable_licenses: ["vendor_isoline_cockpit_license"],
+}
+
+license {
+    name: "vendor_isoline_cockpit_license",
+    license_kinds: ["legacy_permissive"],
+    license_text: ["README.upstream.md", "NOTICE.md"],
+}
+
+android_library {
+    name: "IsolineCockpitLib",
+
+    srcs: ["src/**/*.kt"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+
+    sdk_version: "system_current",
+    min_sdk_version: "26",
+
+    static_libs: [
+        "kotlin-stdlib",
+        "kotlinx_coroutines_android",
+
+        "androidx.core_core-ktx",
+        "androidx.activity_activity-compose",
+        "androidx.lifecycle_lifecycle-runtime-ktx",
+        "androidx.lifecycle_lifecycle-runtime-compose",
+        "androidx.lifecycle_lifecycle-viewmodel-compose",
+        "androidx.datastore_datastore-preferences",
+
+        // androidx.compose.runtime_runtime turns on Soong's Compose compiler.
+        "androidx.compose.runtime_runtime",
+        "androidx.compose.ui_ui",
+        "androidx.compose.ui_ui-graphics",
+        "androidx.compose.ui_ui-tooling-preview",
+        "androidx.compose.material3_material3",
+        "androidx.compose.material_material-icons-extended",
+        "androidx.compose.foundation_foundation",
+    ],
+}

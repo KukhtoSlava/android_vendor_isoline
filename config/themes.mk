@@ -14,5 +14,10 @@ PRODUCT_PACKAGES += \
     IsolineColorsOverlay \
     IsolineDisableMonetOverlay
 
-# Wallpaper: dark/lime as the framework default.
+# Wallpaper: dark/lime as the framework default. Both variants are bundled in
+# Cockpit, which switches them with the theme (docs/steps/04).
 $(call inherit-product, vendor/isoline/overlay/IsolineWallpaperOverlay/wallpapers.mk)
+
+# Cockpit is the home screen inside the Launcher3 APK: label and icon.
+PRODUCT_PACKAGES += \
+    IsolineLauncherOverlay
