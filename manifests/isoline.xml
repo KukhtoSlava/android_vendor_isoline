@@ -53,4 +53,11 @@
            remote="isoline"
            revision="isoline" />
 
+  <!-- Added in step 07: the brightness slider options are removed. -->
+  <remove-project name="LineageOS/android_packages_apps_LineageParts" />
+  <project path="packages/apps/LineageParts"
+           name="android_packages_apps_LineageParts"
+           remote="isoline"
+           revision="isoline" />
+
 </manifest>
