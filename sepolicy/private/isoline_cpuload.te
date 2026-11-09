@@ -1,0 +1,14 @@
+# Isoline CPU load service (docs/steps/11-cpuload-service.md).
+
+# Process domain; coredomain because it lives on a platform partition (system_ext).
+type isoline_cpuload, domain, coredomain;
+# Executable type: init switches to isoline_cpuload when it runs this file.
+type isoline_cpuload_exec, system_file_type, exec_type, file_type;
+init_daemon_domain(isoline_cpuload)
+
+# Talk binder and register "isoline.cpuload" with servicemanager.
+binder_use(isoline_cpuload)
+add_service(isoline_cpuload, isoline_cpuload_service)
+
+# The one thing this service exists for.
+allow isoline_cpuload proc_stat:file r_file_perms;

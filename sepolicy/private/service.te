@@ -1,0 +1,2 @@
+# Label of the "isoline.cpuload" entry in servicemanager.
+type isoline_cpuload_service, service_manager_type;

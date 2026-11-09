@@ -1,0 +1,12 @@
+# Isoline CPU load service: a lazy AIDL service.
+#
+# "disabled": init does not start it at boot. "interface aidl": when a client asks
+# servicemanager for "isoline.cpuload", servicemanager asks init to start this
+# service. "oneshot": when the service exits after the last client is gone, init
+# does not restart it.
+service isoline_cpuload /system_ext/bin/isoline_cpuload
+    interface aidl isoline.cpuload
+    user system
+    group system
+    disabled
+    oneshot

@@ -1,0 +1,3 @@
+# IsolineMonitor (platform_app) may look up the CPU load service and call it.
+allow platform_app isoline_cpuload_service:service_manager find;
+binder_call(platform_app, isoline_cpuload)

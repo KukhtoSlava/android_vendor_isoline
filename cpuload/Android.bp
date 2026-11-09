@@ -1,0 +1,48 @@
+// Isoline CPU load service (docs/steps/11-cpuload-service.md).
+
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+aidl_interface {
+    name: "org.isoline.cpuload",
+    // Both sides are platform code (system_ext); no frozen API needed.
+    unstable: true,
+    system_ext_specific: true,
+    local_include_dir: "aidl",
+    srcs: ["aidl/org/isoline/cpuload/*.aidl"],
+    backend: {
+        // C++ server via the NDK binder backend.
+        ndk: {
+            enabled: true,
+        },
+        // Java/Kotlin client in IsolineMonitor.
+        java: {
+            enabled: true,
+            sdk_version: "system_current",
+        },
+        cpp: {
+            enabled: false,
+        },
+        rust: {
+            enabled: false,
+        },
+    },
+}
+
+cc_binary {
+    name: "isoline_cpuload",
+    system_ext_specific: true,
+    srcs: ["main.cpp"],
+    init_rc: ["isoline_cpuload.rc"],
+    shared_libs: [
+        "libbase",
+        "libbinder_ndk",
+        "liblog",
+    ],
+    static_libs: ["org.isoline.cpuload-ndk"],
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+}
