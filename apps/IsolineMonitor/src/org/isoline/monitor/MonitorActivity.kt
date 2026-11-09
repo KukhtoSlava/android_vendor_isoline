@@ -123,14 +123,22 @@ class MonitorActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (intent.action == OverheatNotifier.ACTION_OPEN) {
+            OverheatNotifier.onNotificationDismissed()
+        }
         repository = MonitorRepository(this)
+        snapshot.value = MonitorSnapshot(warningThresholdC = repository.warningThreshold)
         refreshHistory()
         enableEdgeToEdge()
         setContent {
             MonitorTheme {
                 // Surface provides onBackground as the content color for the top bar.
                 Surface(color = MaterialTheme.colorScheme.background) {
-                    MonitorScreen(snapshot = snapshot.value, onBack = ::finish)
+                    MonitorScreen(
+                        snapshot = snapshot.value,
+                        onWarningThresholdSelected = ::setWarningThreshold,
+                        onBack = ::finish,
+                    )
                 }
             }
         }
@@ -142,6 +150,14 @@ class MonitorActivity : ComponentActivity() {
         bindMonitor()
         mainHandler.removeCallbacks(historyRefresh)
         mainHandler.postDelayed(historyRefresh, HISTORY_REFRESH_MS)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.action == OverheatNotifier.ACTION_OPEN) {
+            OverheatNotifier.onNotificationDismissed()
+        }
     }
 
     override fun onPause() {
@@ -184,10 +200,16 @@ class MonitorActivity : ComponentActivity() {
                         loaded.copy(
                             currentTemperatureC = snapshot.value.currentTemperatureC,
                             clusters = snapshot.value.clusters,
+                            warningThresholdC = snapshot.value.warningThresholdC,
                         )
                 }
             }
         }
+    }
+
+    private fun setWarningThreshold(thresholdC: Int) {
+        repository.setWarningThreshold(thresholdC)
+        snapshot.value = snapshot.value.copy(warningThresholdC = thresholdC)
     }
 
     private fun MonitorSample.toClusters(): List<ClusterFrequency> =
@@ -228,7 +250,11 @@ private fun MonitorTheme(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun MonitorScreen(snapshot: MonitorSnapshot, onBack: () -> Unit) {
+private fun MonitorScreen(
+    snapshot: MonitorSnapshot,
+    onWarningThresholdSelected: (Int) -> Unit,
+    onBack: () -> Unit,
+) {
     Column(
         Modifier.fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
@@ -262,7 +288,10 @@ private fun MonitorScreen(snapshot: MonitorSnapshot, onBack: () -> Unit) {
         ) {
             TemperatureCard(snapshot)
             FrequencyCard(snapshot.clusters)
-            OverheatingCard()
+            OverheatingCard(
+                warningThresholdC = snapshot.warningThresholdC,
+                onWarningThresholdSelected = onWarningThresholdSelected,
+            )
             Spacer(Modifier.height(8.dp))
         }
     }
@@ -307,7 +336,7 @@ private fun TemperatureCard(snapshot: MonitorSnapshot) {
                 values = values,
                 startMs = rangeStart,
                 endMs = snapshot.loadedAtMs,
-                threshold = WARNING_THRESHOLD_C,
+                threshold = snapshot.warningThresholdC.toDouble(),
             )
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -336,7 +365,7 @@ private fun TemperatureCard(snapshot: MonitorSnapshot) {
         ) {
             DashedLegend(Modifier.width(28.dp).height(8.dp))
             Text(
-                text = stringResource(R.string.warning_threshold),
+                text = stringResource(R.string.warning_threshold, snapshot.warningThresholdC),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall,
                 modifier = Modifier.padding(start = 8.dp),
@@ -552,10 +581,12 @@ private fun FrequencyCard(clusters: List<ClusterFrequency>) {
 }
 
 @Composable
-private fun OverheatingCard() {
+private fun OverheatingCard(warningThresholdC: Int, onWarningThresholdSelected: (Int) -> Unit) {
     val context = LocalContext.current
-    val preferences = remember(context) { context.getSharedPreferences("monitor", 0) }
-    var enabled by remember { mutableStateOf(preferences.getBoolean("warn_overheating", false)) }
+    val preferences = remember(context) { MonitorPreferences.preferences(context) }
+    var enabled by remember {
+        mutableStateOf(preferences.getBoolean(MonitorPreferences.WARN_OVERHEATING, false))
+    }
     MonitorCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -564,7 +595,11 @@ private fun OverheatingCard() {
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 Text(
-                    text = stringResource(R.string.overheating_notification_summary),
+                    text =
+                        stringResource(
+                            R.string.overheating_notification_summary,
+                            warningThresholdC,
+                        ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 2.dp),
@@ -574,9 +609,69 @@ private fun OverheatingCard() {
                 checked = enabled,
                 onCheckedChange = {
                     enabled = it
-                    preferences.edit().putBoolean("warn_overheating", it).apply()
+                    preferences.edit().putBoolean(MonitorPreferences.WARN_OVERHEATING, it).apply()
+                    if (!it) OverheatNotifier.onNotificationsDisabled(context)
                 },
             )
+        }
+        ThresholdSelector(
+            selectedThresholdC = warningThresholdC,
+            enabled = enabled,
+            onSelected = onWarningThresholdSelected,
+        )
+    }
+}
+
+@Composable
+private fun ThresholdSelector(
+    selectedThresholdC: Int,
+    enabled: Boolean,
+    onSelected: (Int) -> Unit,
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+    ) {
+        MonitorPreferences.warningThresholdChoicesC.forEach { thresholdC ->
+            val selected = thresholdC == selectedThresholdC
+            val background by
+                animateColorAsState(
+                    when {
+                        !enabled -> MaterialTheme.colorScheme.surfaceContainerHighest
+                        selected -> MaterialTheme.colorScheme.primaryContainer
+                        else -> MaterialTheme.colorScheme.surfaceContainerHighest
+                    },
+                    label = "thresholdBackground",
+                )
+            val textColor by
+                animateColorAsState(
+                    when {
+                        !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                        selected -> MaterialTheme.colorScheme.onPrimaryContainer
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    label = "thresholdText",
+                )
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier =
+                    Modifier.weight(1f)
+                        .height(40.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(background)
+                        .selectable(
+                            selected = selected,
+                            enabled = enabled,
+                            role = Role.RadioButton,
+                            onClick = { onSelected(thresholdC) },
+                        ),
+            ) {
+                Text(
+                    text = temperature(thresholdC.toString()),
+                    color = textColor,
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
         }
     }
 }
@@ -641,7 +736,6 @@ private fun rememberNumberFormat(): MonitorNumberFormat {
     return remember(locale) { MonitorNumberFormat(locale) }
 }
 
-private const val WARNING_THRESHOLD_C = 45.0
 private const val HOUR_MS = 60L * 60L * 1_000L
 // AlarmManager stretches the 1-minute window of an inexact alarm to about 3.75 minutes, so two
 // awake samples may be up to ~9 minutes apart. Only a longer gap means the device slept.

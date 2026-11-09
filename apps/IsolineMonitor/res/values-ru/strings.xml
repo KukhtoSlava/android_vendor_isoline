@@ -9,7 +9,7 @@
     <string name="minimum">Мин.</string>
     <string name="average">Средн.</string>
     <string name="maximum">Макс.</string>
-    <string name="warning_threshold">Порог предупреждения 45 °C</string>
+    <string name="warning_threshold">Порог предупреждения %1$d °C</string>
     <string name="cluster_frequencies">Частоты кластеров · Snapdragon 865</string>
     <string name="prime_cluster">Prime A77</string>
     <string name="big_cluster">Big A77</string>
@@ -26,5 +26,8 @@
     <string name="no_data_for_period">Для этого периода пока нет данных</string>
     <string name="no_live_frequency_data">Текущие данные о частотах недоступны</string>
     <string name="warn_overheating">Предупреждать о перегреве</string>
-    <string name="overheating_notification_summary">Уведомление выше 45 °C</string>
+    <string name="overheating_notification_summary">Уведомление выше %1$d °C</string>
+    <string name="overheating_channel_name">Перегрев</string>
+    <string name="overheating_notification_title">Процессор перегревается</string>
+    <string name="overheating_notification_text">%1$d °C — выше порога %2$d °C</string>
 </resources>

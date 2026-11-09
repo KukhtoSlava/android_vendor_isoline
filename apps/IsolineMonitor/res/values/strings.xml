@@ -9,7 +9,7 @@
     <string name="minimum">Min</string>
     <string name="average">Avg</string>
     <string name="maximum">Max</string>
-    <string name="warning_threshold">Warning threshold 45 °C</string>
+    <string name="warning_threshold">Warning threshold %1$d °C</string>
     <string name="cluster_frequencies">Cluster frequencies · Snapdragon 865</string>
     <string name="prime_cluster">Prime A77</string>
     <string name="big_cluster">Big A77</string>
@@ -24,5 +24,8 @@
     <string name="no_data_for_period">No data for this period yet</string>
     <string name="no_live_frequency_data">Live frequency data is unavailable</string>
     <string name="warn_overheating">Warn about overheating</string>
-    <string name="overheating_notification_summary">Notification above 45 °C</string>
+    <string name="overheating_notification_summary">Notification above %1$d °C</string>
+    <string name="overheating_channel_name">Overheating</string>
+    <string name="overheating_notification_title">CPU is overheating</string>
+    <string name="overheating_notification_text">%1$d °C — above the %2$d °C threshold</string>
 </resources>

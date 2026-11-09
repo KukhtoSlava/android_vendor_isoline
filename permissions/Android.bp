@@ -14,3 +14,11 @@ prebuilt_etc {
     sub_dir: "permissions",
     system_ext_specific: true,
 }
+
+// Runtime notification permission for the platform-signed device monitor.
+prebuilt_etc {
+    name: "default-permissions-isoline-monitor.xml",
+    src: "default-permissions-isoline-monitor.xml",
+    sub_dir: "default-permissions",
+    system_ext_specific: true,
+}

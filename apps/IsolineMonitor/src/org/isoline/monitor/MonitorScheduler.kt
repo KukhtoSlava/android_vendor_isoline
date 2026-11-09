@@ -27,6 +27,7 @@ class MonitorReceiver : BroadcastReceiver() {
             MonitorScheduler.ACTION_SAMPLE,
             MonitorScheduler.ACTION_SAMPLE_NOW -> collectAsync(context)
             Intent.ACTION_MY_PACKAGE_REPLACED -> MonitorScheduler.schedule(context)
+            OverheatNotifier.ACTION_DISMISSED -> OverheatNotifier.onNotificationDismissed()
         }
     }
 
@@ -37,6 +38,7 @@ class MonitorReceiver : BroadcastReceiver() {
                 {
                     try {
                         val sample = SampleCollector.collect(appContext, persistCpuSnapshot = true)
+                        OverheatNotifier.onSample(appContext, sample.cpuTemperatureC)
                         val database = MonitorDatabase(appContext)
                         try {
                             database.insert(sample)

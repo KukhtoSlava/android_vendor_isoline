@@ -30,6 +30,7 @@ data class MonitorSnapshot(
     val currentTemperatureC: Double = Double.NaN,
     val clusters: List<ClusterFrequency> = emptyList(),
     val history: List<TemperaturePoint> = emptyList(),
+    val warningThresholdC: Int = MonitorPreferences.DEFAULT_WARNING_THRESHOLD_C,
     val loadedAtMs: Long = System.currentTimeMillis(),
 )
 
@@ -39,13 +40,28 @@ class MonitorRepository(context: Context) : Closeable {
     private val database = MonitorDatabase(appContext)
     private val executor = Executors.newSingleThreadExecutor()
 
+    val warningThreshold: Int
+        get() = MonitorPreferences.warningThreshold(MonitorPreferences.preferences(appContext))
+
+    fun setWarningThreshold(thresholdC: Int) {
+        require(thresholdC in MonitorPreferences.warningThresholdChoicesC)
+        MonitorPreferences.preferences(appContext)
+            .edit()
+            .putInt(MonitorPreferences.WARNING_THRESHOLD_C, thresholdC)
+            .apply()
+    }
+
     fun refresh(onLoaded: (MonitorSnapshot) -> Unit) {
         executor.execute {
             val snapshot =
                 try {
                     val now = System.currentTimeMillis()
                     val history = database.queryTemperatures(now - HISTORY_MS, now)
-                    MonitorSnapshot(history = history, loadedAtMs = now)
+                    MonitorSnapshot(
+                        history = history,
+                        warningThresholdC = warningThreshold,
+                        loadedAtMs = now,
+                    )
                 } catch (exception: Exception) {
                     Log.e(MonitorLog.TAG, "Unable to load monitor data", exception)
                     MonitorSnapshot()

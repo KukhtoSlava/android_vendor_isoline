@@ -35,6 +35,24 @@ than seven days are deleted on each insert. The UI charts stored CPU temperature
 temperature and frequencies use the same live service as SystemUI and Settings without storing
 those fast samples.
 
+## Overheating notifications
+
+The monitor screen can enable overheating notifications and select a 40, 45, 50, or 55 °C
+threshold (45 °C by default). The same preference drives the card subtitle, chart threshold, and
+legend. Detection uses only existing background and live samples; it adds no timer or persistent
+process.
+
+At or above the threshold, the app posts a high-importance notification and repeats the audible
+alert after 15 minutes if the CPU remains hot. Samples inside that interval silently refresh a
+notification that is still visible. Dismissing it does not reset the repeat interval. Cooling below
+the threshold minus 3 °C cancels it and resets the interval, as does disabling the switch. The
+elapsed-realtime alert timestamp is stored with the boot count and reset after reboot.
+
+The notification uses `CATEGORY_STATUS`: overheating is a user-configured hardware-health status,
+not an Android core-system event. `POST_NOTIFICATIONS` is declared and revocably pre-granted by
+`default-permissions-isoline-monitor.xml` on first boot. If it is unavailable, sampling continues
+and the app logs once instead of posting.
+
 ## Live mode
 
 The exported `MonitorService` handles the explicit
@@ -54,6 +72,28 @@ card binds only while its lifecycle is resumed, and the monitor activity binds b
 `onResume()` and `onPause()`. The activity reloads persisted chart history every 30 seconds.
 
 ## Userdebug testing
+
+Default-permission exceptions are applied by the system on first boot. For an existing data image,
+grant the permission manually, then open Device monitor, enable the warning, choose 40 °C, and keep
+the screen open for one-second live samples:
+
+```sh
+adb shell pm grant org.isoline.monitor android.permission.POST_NOTIFICATIONS
+adb shell "for i in 1 2 3 4 5 6 7 8; do yes > /dev/null & done"
+adb logcat -s IsolineMonitor
+```
+
+Verify an immediate `overheat alert`, silent `overheat update` lines, notification text with the
+current temperature, re-alert after 15 minutes, and re-alert 15 minutes after dismissing it while
+the CPU stays hot. Stop the load and verify cancellation after a sample below 37 °C:
+
+```sh
+adb shell pkill yes
+```
+
+With Device monitor closed, repeat the load while the device remains awake. Background-only
+detection should react on the next sample, normally within about 5–9 minutes. Disable the switch
+and verify that any visible notification is cancelled immediately.
 
 The receiver is not exported. Only root (`adb root` on a userdebug build) can explicitly target it
 to store a sample; on a user build this is not possible by design:

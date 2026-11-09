@@ -129,6 +129,7 @@ class MonitorService : Service() {
 
     private fun collectSample(): MonitorSample {
         val sample = SampleCollector.collect(applicationContext, persistCpuSnapshot = false)
+        OverheatNotifier.onSample(applicationContext, sample.cpuTemperatureC)
         return sample.toMonitorSample()
     }
 

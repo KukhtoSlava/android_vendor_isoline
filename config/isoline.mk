@@ -13,6 +13,10 @@ $(call inherit-product, vendor/isoline/config/themes.mk)
 PRODUCT_PACKAGES += \
     IsolineMonitor
 
+# Pre-grant the monitor's revocable runtime notification permission on first boot.
+PRODUCT_PACKAGES += \
+    default-permissions-isoline-monitor.xml
+
 # CPU load service for the monitor (step 11): a lazy C++ AIDL service and its
 # SELinux policy (system_ext, private).
 PRODUCT_PACKAGES += \
