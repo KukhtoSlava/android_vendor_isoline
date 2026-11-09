@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.isoline.monitor">
+
+    <permission
+        android:name="org.isoline.monitor.permission.ACCESS_MONITOR"
+        android:protectionLevel="signature" />
+
+    <uses-permission android:name="org.isoline.monitor.permission.ACCESS_MONITOR" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.DEVICE_POWER" />
+
+    <application
+        android:name=".MonitorApplication"
+        android:label="@string/device_monitor_title"
+        android:theme="@style/Theme.IsolineMonitor">
+        <activity
+            android:name=".MonitorActivity"
+            android:exported="true"
+            android:label="@string/device_monitor_title">
+            <intent-filter>
+                <action android:name="org.isoline.monitor.action.MONITOR" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <service
+            android:name=".MonitorService"
+            android:exported="true"
+            android:permission="org.isoline.monitor.permission.ACCESS_MONITOR">
+            <intent-filter>
+                <action android:name="org.isoline.monitor.action.BIND_MONITOR" />
+            </intent-filter>
+        </service>
+        <receiver
+            android:name=".MonitorReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

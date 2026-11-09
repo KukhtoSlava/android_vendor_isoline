@@ -1,0 +1,13 @@
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+java_library {
+    name: "isoline-monitor-aidl",
+    srcs: ["org/isoline/monitor/*.aidl"],
+    aidl: {
+        local_include_dirs: ["."],
+    },
+    sdk_version: "system_current",
+    visibility: ["//visibility:public"],
+}

@@ -9,6 +9,10 @@ PRODUCT_SYSTEM_EXT_PROPERTIES += \
 
 $(call inherit-product, vendor/isoline/config/themes.mk)
 
+# Isoline device monitor: UI, sampling and storage (steps 08, 09).
+PRODUCT_PACKAGES += \
+    IsolineMonitor
+
 # CPU load service for the monitor (step 11): a lazy C++ AIDL service and its
 # SELinux policy (system_ext, private).
 PRODUCT_PACKAGES += \

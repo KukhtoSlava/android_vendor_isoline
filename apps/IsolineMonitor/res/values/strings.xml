@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="device_monitor_title">Device monitor</string>
+    <string name="navigate_up">Navigate up</string>
+    <string name="cpu_temperature">CPU temperature</string>
+    <string name="range_1_hour">1 h</string>
+    <string name="range_3_hours">3 h</string>
+    <string name="range_6_hours">6 h</string>
+    <string name="minimum">Min</string>
+    <string name="average">Avg</string>
+    <string name="maximum">Max</string>
+    <string name="warning_threshold">Warning threshold 45 °C</string>
+    <string name="cluster_frequencies">Cluster frequencies · Snapdragon 865</string>
+    <string name="prime_cluster">Prime A77</string>
+    <string name="big_cluster">Big A77</string>
+    <string name="little_cluster">Little A55</string>
+    <plurals name="core_count">
+        <item quantity="one">%d core</item>
+        <item quantity="other">%d cores</item>
+    </plurals>
+    <string name="gigahertz">%1$s GHz</string>
+    <string name="temperature_value">%1$s °C</string>
+    <string name="value_unavailable">—</string>
+    <string name="no_data_for_period">No data for this period yet</string>
+    <string name="no_live_frequency_data">Live frequency data is unavailable</string>
+    <string name="warn_overheating">Warn about overheating</string>
+    <string name="overheating_notification_summary">Notification above 45 °C</string>
+</resources>

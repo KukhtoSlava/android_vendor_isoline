@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="device_monitor_title">Монитор устройства</string>
+    <string name="navigate_up">Назад</string>
+    <string name="cpu_temperature">Температура процессора</string>
+    <string name="range_1_hour">1 ч</string>
+    <string name="range_3_hours">3 ч</string>
+    <string name="range_6_hours">6 ч</string>
+    <string name="minimum">Мин.</string>
+    <string name="average">Средн.</string>
+    <string name="maximum">Макс.</string>
+    <string name="warning_threshold">Порог предупреждения 45 °C</string>
+    <string name="cluster_frequencies">Частоты кластеров · Snapdragon 865</string>
+    <string name="prime_cluster">Prime A77</string>
+    <string name="big_cluster">Big A77</string>
+    <string name="little_cluster">Little A55</string>
+    <plurals name="core_count">
+        <item quantity="one">%d ядро</item>
+        <item quantity="few">%d ядра</item>
+        <item quantity="many">%d ядер</item>
+        <item quantity="other">%d ядра</item>
+    </plurals>
+    <string name="gigahertz">%1$s ГГц</string>
+    <string name="temperature_value">%1$s °C</string>
+    <string name="value_unavailable">—</string>
+    <string name="no_data_for_period">Для этого периода пока нет данных</string>
+    <string name="no_live_frequency_data">Текущие данные о частотах недоступны</string>
+    <string name="warn_overheating">Предупреждать о перегреве</string>
+    <string name="overheating_notification_summary">Уведомление выше 45 °C</string>
+</resources>
