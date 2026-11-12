@@ -28,3 +28,11 @@ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += \
 # Cockpit inside Launcher3QuickStep needs READ_WALLPAPER_INTERNAL (step 04).
 PRODUCT_PACKAGES += \
     privapp-permissions-isoline-launcher.xml
+
+# TaskView lab (car mode experiment, step 13). Off by default: the server part
+# lives in experiments/taskviewlab/systemui and must be put into the SystemUI fork
+# first (experiments/taskviewlab/enable.sh). Then build with ISOLINE_TASKVIEW_LAB=true.
+ifeq ($(ISOLINE_TASKVIEW_LAB),true)
+PRODUCT_PACKAGES_DEBUG += \
+    TaskViewLab
+endif

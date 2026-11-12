@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.isoline.taskviewlab">
+
+    <!-- Bind TaskViewLabService in SystemUI (signature|recents, platform key). -->
+    <uses-permission android:name="android.permission.MANAGE_ACTIVITY_TASKS" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <!-- PRIVATE_FLAG_TRUSTED_OVERLAY (signature|module|recents): without it InputDispatcher
+         drops touches to the embedded task as occluded by an untrusted window. -->
+    <uses-permission android:name="android.permission.INTERNAL_SYSTEM_WINDOW" />
+
+    <application
+        android:label="TaskView Lab"
+        android:icon="@android:drawable/sym_def_app_icon"
+        android:theme="@style/LabTheme">
+
+        <!-- configChanges: the host must survive rotation and uiMode like the car screen. -->
+        <activity
+            android:name=".LabActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:resizeableActivity="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density|keyboard|keyboardHidden|navigation">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Same activity as a HOME candidate: started through the home intent it gets
+             ACTIVITY_TYPE_HOME, like CarLauncher in AAOS (cmd package set-home-activity). -->
+        <activity-alias
+            android:name=".HomeAlias"
+            android:targetActivity=".LabActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
+    </application>
+</manifest>

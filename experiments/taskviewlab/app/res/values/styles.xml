@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- No snapshot or splash starting window: the car screen must come back in its current
+         layout, not as an outdated picture of the slot (docs/car-mode-taskview.md, 4.25). -->
+    <style name="LabTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowBackground">@color/lab_background</item>
+    </style>
+
+    <color name="lab_background">#202124</color>
+</resources>

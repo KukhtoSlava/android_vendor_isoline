@@ -1,0 +1,55 @@
+diff --git a/packages/SystemUI/Android.bp b/packages/SystemUI/Android.bp
+index 404fe0b74..204ac56b2 100644
+--- a/packages/SystemUI/Android.bp
++++ b/packages/SystemUI/Android.bp
+@@ -488,6 +488,8 @@ android_library {
+     static_libs: [
+         // Isoline: shared contract for live device-monitor samples.
+         "isoline-monitor-aidl",
++        // Isoline: TaskView lab contract (car mode experiment).
++        "isoline-taskviewlab-aidl",
+         "//frameworks/libs/systemui:compilelib",
+         "com.android.systemui.bundle.phone_api",
+         "SystemUI-res",
+diff --git a/packages/SystemUI/AndroidManifest.xml b/packages/SystemUI/AndroidManifest.xml
+index eb82a4b6a..ea2cbfad9 100644
+--- a/packages/SystemUI/AndroidManifest.xml
++++ b/packages/SystemUI/AndroidManifest.xml
+@@ -463,6 +463,16 @@
+         <service android:name="SystemUIService"
+             android:exported="true"
+         />
++        <!-- Isoline: TaskView lab, a remote TaskView for a separate app (car mode
++             experiment). The task belongs to SystemUI, the surface to the client. -->
++        <service android:name=".isoline.taskviewlab.TaskViewLabService"
++            android:exported="true"
++            android:permission="android.permission.MANAGE_ACTIVITY_TASKS">
++            <intent-filter>
++                <action android:name="org.isoline.taskviewlab.HOST" />
++            </intent-filter>
++        </service>
++
+         <service android:name=".wallet.controller.WalletContextualLocationsService"
+             android:exported="true"
+             />
+diff --git a/packages/SystemUI/src/com/android/systemui/dagger/SystemUIModule.java b/packages/SystemUI/src/com/android/systemui/dagger/SystemUIModule.java
+index 57654d8aa..d7fb3bb3f 100644
+--- a/packages/SystemUI/src/com/android/systemui/dagger/SystemUIModule.java
++++ b/packages/SystemUI/src/com/android/systemui/dagger/SystemUIModule.java
+@@ -78,6 +78,7 @@ import com.android.systemui.growth.dagger.GrowthModule;
+ import com.android.systemui.haptics.msdl.dagger.MSDLModule;
+ import com.android.systemui.inputdevice.InputDeviceModule;
+ import com.android.systemui.inputmethod.InputMethodModule;
++import com.android.systemui.isoline.taskviewlab.TaskViewLabModule;
+ import com.android.systemui.keyboard.KeyboardModule;
+ import com.android.systemui.keyevent.data.repository.KeyEventRepositoryModule;
+ import com.android.systemui.keyguard.data.quickaffordance.KeyguardDataQuickAffordanceModule;
+@@ -253,6 +254,8 @@ import javax.inject.Named;
+         GrowthModule.class,
+         InputMethodModule.class,
+         KeyEventRepositoryModule.class,
++        // Isoline: TaskView lab (car mode experiment).
++        TaskViewLabModule.class,
+         KeyboardModule.class,
+         KeyguardDataQuickAffordanceModule.class,
+         LetterboxModule.class,
