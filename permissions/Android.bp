@@ -22,3 +22,19 @@ prebuilt_etc {
     sub_dir: "default-permissions",
     system_ext_specific: true,
 }
+
+// Car mode app (/system_ext/priv-app/CarMode): its privileged permissions (step 15).
+prebuilt_etc {
+    name: "privapp-permissions-isoline-carmode.xml",
+    src: "privapp-permissions-isoline-carmode.xml",
+    sub_dir: "permissions",
+    system_ext_specific: true,
+}
+
+// Car mode broadcasts to the car mode app's manifest receiver (step 15).
+prebuilt_etc {
+    name: "sysconfig-isoline-carmode.xml",
+    src: "sysconfig-isoline-carmode.xml",
+    sub_dir: "sysconfig",
+    system_ext_specific: true,
+}

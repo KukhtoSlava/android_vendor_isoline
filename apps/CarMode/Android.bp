@@ -1,0 +1,29 @@
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+// Isoline car mode: the car screen (map slot + side panel), the tile, the settings. The
+// navigator's task is embedded through CarMapService in the SystemUI fork (step 14);
+// entering and leaving car mode: step 15.
+android_app {
+    name: "CarMode",
+
+    srcs: ["src/**/*.kt"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+
+    certificate: "platform",
+    platform_apis: true,
+    privileged: true,
+    system_ext_specific: true,
+
+    static_libs: [
+        "isoline-carmode-aidl",
+        "kotlin-stdlib",
+        // Settings (step 15), in the look of the system settings.
+        "androidx.preference_preference",
+        "SettingsLibSettingsTheme",
+        "SettingsLibCollapsingToolbarBaseActivity",
+        "SettingsLibMainSwitchPreference",
+    ],
+}

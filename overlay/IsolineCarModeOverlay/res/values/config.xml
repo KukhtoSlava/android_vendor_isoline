@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- UiModeManagerService: entering car mode (ENABLE_CAR_MODE_GO_CAR_HOME) starts the
+         CAR_DOCK activity (org.isoline.carmode/.CarHomeActivity). PhoneWindowManager: Home
+         goes to it while car mode is on (it has android.dock_home). Both read it at boot. -->
+    <bool name="config_enableCarDockHomeLaunch">true</bool>
+</resources>

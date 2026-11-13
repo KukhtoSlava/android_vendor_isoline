@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.isoline.carmode">
+
+    <!-- Starting the car screen: it brings up a navigator over whatever is on screen, so
+         only the platform (system server for car mode, SystemUI for external launches of
+         the map, this app) may start it. -->
+    <permission android:name="org.isoline.permission.CAR_HOME"
+        android:protectionLevel="signature" />
+
+    <!-- Bind CarMapService in SystemUI (signature, declared by SystemUI). -->
+    <uses-permission android:name="org.isoline.permission.CAR_MAP" />
+    <!-- Find navigators and their launch activities. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <!-- PRIVATE_FLAG_TRUSTED_OVERLAY (signature|module|recents): without it InputDispatcher
+         drops touches to the embedded task as occluded by an untrusted window. -->
+    <uses-permission android:name="android.permission.INTERNAL_SYSTEM_WINDOW" />
+    <!-- Car mode (step 15): the navigation bar mode overlay is switched to buttons while
+         car mode is on (signature|privileged). -->
+    <uses-permission android:name="android.permission.CHANGE_OVERLAY_PACKAGES" />
+    <!-- Receive ACTION_ENTER/EXIT_CAR_MODE_PRIORITIZED, sent only to holders of this
+         permission (signature|privileged). -->
+    <uses-permission android:name="android.permission.HANDLE_CAR_MODE_CHANGES" />
+    <!-- The tile closes the shade when it turns car mode on or off: StatusBarManager.
+         collapsePanels needs STATUS_BAR (signature|privileged|recents, in the privapp
+         allowlist) for an app targeting S+. -->
+    <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
+    <uses-permission android:name="android.permission.STATUS_BAR" />
+    <!-- Put the navigation mode back after a reboot (car mode does not survive one). -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@drawable/ic_car_mode"
+        android:theme="@style/CarTheme">
+
+        <!-- The car screen. configChanges: it must survive rotation and the uiMode change of
+             entering car mode without being recreated (the session and the surface would go
+             away). No launcher entry: car mode starts it as the car dock (CAR_DOCK with
+             dock_home: Home leads here while car mode is on). Its own task affinity: a
+             singleTask activity would otherwise start in the app's task with the settings on
+             top of it. -->
+        <activity
+            android:name=".CarHomeActivity"
+            android:exported="true"
+            android:permission="org.isoline.permission.CAR_HOME"
+            android:taskAffinity="org.isoline.carmode.car"
+            android:launchMode="singleTask"
+            android:stateNotNeeded="true"
+            android:resumeWhilePausing="true"
+            android:excludeFromRecents="true"
+            android:resizeableActivity="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density|fontScale|locale|layoutDirection|keyboard|keyboardHidden|navigation|colorMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.CAR_DOCK" />
+            </intent-filter>
+            <meta-data
+                android:name="android.dock_home"
+                android:value="true" />
+        </activity>
+
+        <!-- Settings: the app's icon in the apps list, and a long press on the tile. -->
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.SubSettingsBase">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- The car mode tile: the user adds it in the shade editor. -->
+        <service
+            android:name=".CarModeTileService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:icon="@drawable/ic_car_mode"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
+        <!-- Car mode changes (whoever made them) and boot: navigation mode, tile state. The
+             car mode broadcasts come with HANDLE_CAR_MODE_CHANGES required of the receiver
+             (that is what lets them through to a manifest receiver); the receiver requires
+             it of the sender too, so other apps cannot drive it. -->
+        <receiver
+            android:name=".CarModeReceiver"
+            android:exported="true"
+            android:permission="android.permission.HANDLE_CAR_MODE_CHANGES">
+            <intent-filter>
+                <action android:name="android.app.action.ENTER_CAR_MODE_PRIORITIZED" />
+                <action android:name="android.app.action.EXIT_CAR_MODE_PRIORITIZED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

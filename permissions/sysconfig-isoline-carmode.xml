@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+
+     Car mode (step 15): let UiModeManager's car mode broadcasts reach manifest receivers
+     (org.isoline.carmode/.CarModeReceiver) while the app is in the background, so the
+     navigation bar mode is put back however car mode ends. Requiring
+     HANDLE_CAR_MODE_CHANGES alone does not exempt them: the background check only waives
+     pure signature permissions, and this one is signature|privileged. Receiving them still
+     takes that permission.
+-->
+<config>
+    <allow-implicit-broadcast action="android.app.action.ENTER_CAR_MODE_PRIORITIZED" />
+    <allow-implicit-broadcast action="android.app.action.EXIT_CAR_MODE_PRIORITIZED" />
+</config>

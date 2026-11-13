@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+
+     Car mode (step 15). Without this allowlist system_server refuses to boot
+     ("Signature|privileged permissions not in privileged permission allowlist"), even for
+     a platform-signed app.
+-->
+<permissions>
+    <privapp-permissions package="org.isoline.carmode">
+        <!-- Navigation bar switched to buttons while car mode is on. -->
+        <permission name="android.permission.CHANGE_OVERLAY_PACKAGES" />
+        <!-- ACTION_ENTER/EXIT_CAR_MODE_PRIORITIZED: put the navigation mode back. -->
+        <permission name="android.permission.HANDLE_CAR_MODE_CHANGES" />
+        <!-- The tile closes the shade (StatusBarManager.collapsePanels). -->
+        <permission name="android.permission.STATUS_BAR" />
+    </privapp-permissions>
+</permissions>

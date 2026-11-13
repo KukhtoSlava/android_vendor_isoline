@@ -1,0 +1,15 @@
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+// Car mode: binder contract between the car screen app (org.isoline.carmode) and
+// CarMapService in SystemUI, which owns the navigator's task (step 14).
+java_library {
+    name: "isoline-carmode-aidl",
+    srcs: ["org/isoline/carmode/*.aidl"],
+    aidl: {
+        local_include_dirs: ["."],
+    },
+    sdk_version: "system_current",
+    visibility: ["//visibility:public"],
+}

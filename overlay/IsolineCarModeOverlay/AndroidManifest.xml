@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+
+     Car mode (step 15): the framework starts the car dock app when car mode is entered and
+     sends Home to it while car mode is on.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.isoline.overlay.carmode">
+
+    <overlay
+        android:isStatic="true"
+        android:priority="1000"
+        android:targetPackage="android" />
+
+    <application android:hasCode="false" />
+</manifest>

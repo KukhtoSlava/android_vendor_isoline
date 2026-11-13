@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Isoline palette (IsolineColorsOverlay, step 03), light. -->
+    <color name="car_background">@android:color/system_background_light</color>
+    <color name="car_surface">@android:color/system_surface_container_light</color>
+    <color name="car_on_surface">@android:color/system_on_surface_light</color>
+</resources>

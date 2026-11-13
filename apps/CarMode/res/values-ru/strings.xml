@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Авто-режим</string>
+    <string name="collapse">Свернуть</string>
+    <string name="car_mode_switch">Включить авто-режим</string>
+    <string name="navigator">Навигатор</string>
+    <string name="navigator_not_chosen">Не выбран: карта будет пустой</string>
+    <string name="navigator_none_installed">Нет навигаторов с поддержкой Android Auto</string>
+    <string name="orientation">Ориентация экрана</string>
+    <string name="orientation_auto">Автоматически</string>
+    <string name="orientation_landscape">Альбомная</string>
+    <string name="orientation_portrait">Портретная</string>
+    <string name="settings_footer">Добавьте плитку «Авто-режим» в редакторе быстрых настроек: нажатие включает и выключает режим, долгое нажатие открывает эти настройки. В авто-режиме панель навигации — с кнопками.</string>
+</resources>

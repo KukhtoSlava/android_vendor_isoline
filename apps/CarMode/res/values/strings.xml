@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Car mode</string>
+    <string name="collapse">Collapse</string>
+    <string name="car_mode_switch">Use car mode</string>
+    <string name="navigator">Navigator</string>
+    <string name="navigator_not_chosen">Not chosen: the map stays empty</string>
+    <string name="navigator_none_installed">No navigator with Android Auto support installed</string>
+    <string name="orientation">Car screen orientation</string>
+    <string name="orientation_auto">Automatic</string>
+    <string name="orientation_landscape">Landscape</string>
+    <string name="orientation_portrait">Portrait</string>
+    <string name="settings_footer">Add the Car mode tile in the quick settings editor: tap turns car mode on and off, a long press opens these settings. While car mode is on, the navigation bar uses buttons.</string>
+</resources>
