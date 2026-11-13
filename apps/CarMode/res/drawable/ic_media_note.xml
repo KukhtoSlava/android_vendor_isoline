@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Media card: no cover (a note). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,3V13.6C11.4,13.2 10.7,13 10,13C7.8,13 6,14.8 6,17C6,19.2 7.8,21 10,21C12.2,21 14,19.2 14,17V7H18V3Z" />
+</vector>

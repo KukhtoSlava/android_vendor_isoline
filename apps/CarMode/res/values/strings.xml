@@ -12,4 +12,10 @@
     <string name="orientation_portrait">Portrait</string>
     <string name="settings_footer">Add the Car mode tile in the quick settings editor: tap turns car mode on and off, a long press opens these settings. While car mode is on, the navigation bar uses buttons.</string>
     <string name="recents_empty">No recent apps</string>
+    <string name="media_nothing">Nothing playing</string>
+    <string name="media_continue">Continue in %1$s</string>
+    <string name="media_play">Play</string>
+    <string name="media_pause">Pause</string>
+    <string name="media_previous">Previous</string>
+    <string name="media_next">Next</string>
 </resources>

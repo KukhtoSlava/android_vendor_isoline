@@ -1,0 +1,302 @@
+/*
+ * Copyright (C) 2026 The Isoline Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package org.isoline.carmode.media
+
+import android.os.SystemClock
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
+import org.isoline.carmode.R
+
+/**
+ * The media card in the car screen's side panel (step 18, plan section 3): cover, title,
+ * source, progress (display only), previous / play-pause / next. Tap on the cover or the
+ * title opens the player. Vertical in a tall panel (landscape), horizontal in a wide one
+ * (portrait). Empty: "nothing playing" and "continue in <last player>".
+ */
+@Composable
+fun MediaCard(
+    state: MediaState,
+    onPlayPause: () -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onOpen: () -> Unit,
+    onContinue: () -> Unit,
+) {
+    val surface = colorResource(R.color.car_surface)
+    val onSurface = colorResource(R.color.car_on_surface)
+    BoxWithConstraints(
+        Modifier.fillMaxSize()
+            .padding(8.dp)
+            .clip(RoundedCornerShape(CORNER))
+            .background(surface)
+            .padding(16.dp)
+    ) {
+        val tall = maxHeight > maxWidth
+        // Wide card: the cover takes at most a third of the width (titles and three buttons
+        // need the rest).
+        val wideCover = minOf(maxHeight, maxWidth * 0.33f)
+        when (state) {
+            is MediaState.Empty -> Empty(state, onSurface, onContinue)
+            is MediaState.Playing ->
+                if (tall) {
+                    Column(
+                        Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.SpaceEvenly,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        // Shrinks first when the panel is short.
+                        Cover(
+                            state,
+                            Modifier.weight(1f, fill = false).fillMaxWidth(0.8f)
+                                .aspectRatio(1f, matchHeightConstraintsFirst = true),
+                            onOpen,
+                        )
+                        Titles(state, onSurface, onOpen, Alignment.CenterHorizontally)
+                        Progress(state, onSurface)
+                        Controls(state, onSurface, BUTTON_TALL, onPlayPause, onPrevious, onNext)
+                    }
+                } else {
+                    Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                        Cover(state, Modifier.size(wideCover), onOpen)
+                        Spacer(Modifier.width(16.dp))
+                        Column(
+                            Modifier.weight(1f).fillMaxHeight(),
+                            verticalArrangement = Arrangement.SpaceEvenly,
+                        ) {
+                            Titles(state, onSurface, onOpen, Alignment.Start)
+                            Progress(state, onSurface)
+                            Controls(state, onSurface, BUTTON_WIDE, onPlayPause, onPrevious, onNext)
+                        }
+                    }
+                }
+        }
+    }
+}
+
+@Composable
+private fun Empty(state: MediaState.Empty, onSurface: Color, onContinue: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(stringResource(R.string.media_nothing), color = onSurface, fontSize = 20.sp)
+        if (state.lastLabel != null) {
+            Spacer(Modifier.height(16.dp))
+            Box(
+                Modifier.clip(RoundedCornerShape(24.dp))
+                    .background(onSurface.copy(alpha = 0.12f))
+                    .clickable(onClick = onContinue)
+                    .padding(horizontal = 20.dp, vertical = 12.dp)
+            ) {
+                Text(
+                    stringResource(R.string.media_continue, state.lastLabel),
+                    color = onSurface,
+                    fontSize = 16.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Cover(state: MediaState.Playing, modifier: Modifier, onOpen: () -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
+    val art = state.art
+    if (art != null) {
+        Image(
+            art.asImageBitmap(),
+            contentDescription = state.title,
+            contentScale = ContentScale.Crop,
+            modifier = modifier.clip(shape).clickable(onClick = onOpen),
+        )
+    } else {
+        Box(
+            modifier.clip(shape)
+                .background(colorResource(R.color.car_on_surface).copy(alpha = 0.08f))
+                .clickable(onClick = onOpen),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_media_note),
+                contentDescription = null,
+                tint = colorResource(R.color.car_on_surface).copy(alpha = 0.5f),
+                modifier = Modifier.fillMaxSize(0.4f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun Titles(
+    state: MediaState.Playing,
+    onSurface: Color,
+    onOpen: () -> Unit,
+    align: Alignment.Horizontal,
+) {
+    Column(Modifier.fillMaxWidth().clickable(onClick = onOpen), horizontalAlignment = align) {
+        Text(
+            state.title ?: state.appLabel,
+            color = onSurface,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            listOfNotNull(state.subtitle, state.appLabel).distinct().joinToString(" · "),
+            color = onSurface.copy(alpha = 0.7f),
+            fontSize = 15.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** Display only. Extrapolated once a second while it plays and the car screen is up. */
+@Composable
+private fun Progress(state: MediaState.Playing, onSurface: Color) {
+    if (state.duration <= 0) return
+    var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(state.isPlaying, state.updateTime) {
+        now = SystemClock.elapsedRealtime()
+        if (!state.isPlaying) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                now = SystemClock.elapsedRealtime()
+                delay(1000)
+            }
+        }
+    }
+    val position =
+        if (state.isPlaying) state.position + ((now - state.updateTime) * state.speed).toLong()
+        else state.position
+    LinearProgressIndicator(
+        progress = { (position.toFloat() / state.duration).coerceIn(0f, 1f) },
+        modifier = Modifier.fillMaxWidth().height(4.dp).clip(CircleShape),
+        color = onSurface,
+        trackColor = onSurface.copy(alpha = 0.15f),
+    )
+}
+
+@Composable
+private fun Controls(
+    state: MediaState.Playing,
+    onSurface: Color,
+    size: Dp,
+    onPlayPause: () -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Button(R.drawable.ic_media_previous, R.string.media_previous, onSurface, size,
+            state.canSkipPrevious, onPrevious)
+        Button(
+            if (state.isPlaying) R.drawable.ic_media_pause else R.drawable.ic_media_play,
+            if (state.isPlaying) R.string.media_pause else R.string.media_play,
+            onSurface, size * 1.25f, true, onPlayPause, filled = true,
+        )
+        Button(R.drawable.ic_media_next, R.string.media_next, onSurface, size,
+            state.canSkipNext, onNext)
+    }
+}
+
+@Composable
+private fun Button(
+    icon: Int,
+    label: Int,
+    onSurface: Color,
+    size: Dp,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    filled: Boolean = false,
+) {
+    Box(
+        Modifier.size(size)
+            .clip(CircleShape)
+            .background(if (filled) onSurface else Color.Transparent)
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painterResource(icon),
+            contentDescription = stringResource(label),
+            tint = when {
+                filled -> colorResource(R.color.car_surface)
+                enabled -> onSurface
+                else -> onSurface.copy(alpha = 0.3f)
+            },
+            modifier = Modifier.size(size * 0.55f),
+        )
+    }
+}
+
+// Plan, section 3: buttons of at least 52 dp (vertical card) / 44 dp (horizontal).
+private val BUTTON_TALL = 52.dp
+private val BUTTON_WIDE = 44.dp
+private val CORNER = 20.dp

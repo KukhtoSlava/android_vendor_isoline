@@ -51,12 +51,17 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.ComposeView
+import org.isoline.carmode.media.ComposeHost
+import org.isoline.carmode.media.MediaCard
+import org.isoline.carmode.media.MediaRepository
 import kotlin.math.abs
 
 /**
- * The car screen: a map slot (2/3 of the screen, all of it when expanded) and, for now, an
- * empty side panel where the media card goes (step 14 is the map only; the full UI comes
- * later).
+ * The car screen: a map slot (2/3 of the screen, all of it when expanded) and a side panel
+ * with the media card (step 18).
  *
  * The slot is a SurfaceView; SystemUI's CarMapService embeds the navigator's task under
  * it. Everything here follows the TaskView lab results, vendor/isoline/docs/
@@ -77,7 +82,10 @@ class CarHomeActivity : Activity() {
     private lateinit var surfaceView: SurfaceView
     private lateinit var catcher: View
     private lateinit var collapseButton: Button
-    private lateinit var panel: LinearLayout
+    private lateinit var panel: FrameLayout
+    // Media card (step 18): the session it shows, and the card's lifecycle.
+    private val media by lazy { MediaRepository(this) }
+    private val composeHost = ComposeHost()
 
     private var host: ICarMapService? = null
     // The current session's binder (from ICarMapService.create); all calls go through it.
@@ -257,6 +265,9 @@ class CarHomeActivity : Activity() {
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
         }
         buildUi()
+        // Compose looks the owners up from the window's root (the decor view).
+        composeHost.attach(window.decorView)
+        media.start()
         // After setContentView: the insets controller needs the decor view.
         hideStatusBar()
         if (debugCommands) {
@@ -278,6 +289,7 @@ class CarHomeActivity : Activity() {
         super.onResume()
         log("onResume")
         resumed = true
+        composeHost.resume()
         // Shown again by the system meanwhile (shade, another app on top): hide it.
         hideStatusBar()
         // The user in front may have changed, or car mode been entered by someone else
@@ -295,6 +307,7 @@ class CarHomeActivity : Activity() {
 
     override fun onPause() {
         super.onPause()
+        composeHost.pause()
         resumed = false
         // Leaving the screen mid-transition: finish it now, without animation.
         if (animating) setExpandedNow(pendingExpanded ?: animTarget)
@@ -303,6 +316,8 @@ class CarHomeActivity : Activity() {
 
     override fun onDestroy() {
         log("onDestroy finishing=$isFinishing")
+        media.stop()
+        composeHost.destroy()
         // Callbacks still on their way belong to a dead instance: dropped (see Callbacks).
         clientGen++
         CarSlot.clear(this)
@@ -385,18 +400,23 @@ class CarHomeActivity : Activity() {
                 addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> reportBounds("layout") }
             }
         // Placeholder for the media card (later step).
-        panel =
-            LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                setBackgroundColor(getColor(R.color.car_surface))
-                addView(
-                    TextView(context).apply {
-                        text = getString(R.string.app_name)
-                        textSize = 18f
-                        setTextColor(getColor(R.color.car_on_surface))
-                    }
+        // The media card (step 18), Compose in a plain FrameLayout.
+        val card = ComposeView(this).apply {
+            setContent {
+                val state by media.state.collectAsState()
+                MediaCard(
+                    state = state,
+                    onPlayPause = media::playPause,
+                    onPrevious = { media.skipPrevious() },
+                    onNext = { media.skipNext() },
+                    onOpen = media::openPlayer,
+                    onContinue = media::continueLast,
                 )
+            }
+        }
+        panel =
+            FrameLayout(this).apply {
+                addView(card, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
             }
         root.addView(slot)
         root.addView(panel)

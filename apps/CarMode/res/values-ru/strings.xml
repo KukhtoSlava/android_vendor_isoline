@@ -12,4 +12,10 @@
     <string name="orientation_portrait">Портретная</string>
     <string name="settings_footer">Добавьте плитку «Авто-режим» в редакторе быстрых настроек: нажатие включает и выключает режим, долгое нажатие открывает эти настройки. В авто-режиме панель навигации — с кнопками.</string>
     <string name="recents_empty">Нет недавних приложений</string>
+    <string name="media_nothing">Ничего не играет</string>
+    <string name="media_continue">Продолжить в %1$s</string>
+    <string name="media_play">Играть</string>
+    <string name="media_pause">Пауза</string>
+    <string name="media_previous">Назад</string>
+    <string name="media_next">Вперёд</string>
 </resources>
