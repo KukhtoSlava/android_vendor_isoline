@@ -17,5 +17,8 @@
         <permission name="android.permission.STATUS_BAR" />
         <!-- Notification bubbles off while car mode is on (step 16). -->
         <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+        <!-- Recents carousel (step 17): the recent tasks, switching to one. -->
+        <permission name="android.permission.REAL_GET_TASKS" />
+        <permission name="android.permission.START_TASKS_FROM_RECENTS" />
     </privapp-permissions>
 </permissions>

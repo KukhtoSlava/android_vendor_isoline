@@ -11,4 +11,5 @@
     <string name="orientation_landscape">Альбомная</string>
     <string name="orientation_portrait">Портретная</string>
     <string name="settings_footer">Добавьте плитку «Авто-режим» в редакторе быстрых настроек: нажатие включает и выключает режим, долгое нажатие открывает эти настройки. В авто-режиме панель навигации — с кнопками.</string>
+    <string name="recents_empty">Нет недавних приложений</string>
 </resources>

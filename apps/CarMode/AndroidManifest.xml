@@ -29,6 +29,17 @@
          allowlist) for an app targeting S+. -->
     <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
     <uses-permission android:name="android.permission.STATUS_BAR" />
+    <!-- Recents carousel (step 17): the recent tasks (REAL_GET_TASKS, signature|privileged)
+         and switching to one (START_TASKS_FROM_RECENTS, signature|privileged|recents) - in
+         the privapp allowlist; closing one (REMOVE_TASKS, signature|recents|role) and its
+         snapshot (READ_FRAME_BUFFER, signature|recents|role with the readback_screenshot flag of
+         this tree, together with MANAGE_ACTIVITY_TASKS, signature|recents)
+         - no privileged flag, the platform signature grants them. -->
+    <uses-permission android:name="android.permission.REAL_GET_TASKS" />
+    <uses-permission android:name="android.permission.START_TASKS_FROM_RECENTS" />
+    <uses-permission android:name="android.permission.REMOVE_TASKS" />
+    <uses-permission android:name="android.permission.READ_FRAME_BUFFER" />
+    <uses-permission android:name="android.permission.MANAGE_ACTIVITY_TASKS" />
     <!-- Put the navigation mode back after a reboot (car mode does not survive one). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
@@ -62,6 +73,26 @@
             <meta-data
                 android:name="android.dock_home"
                 android:value="true" />
+        </activity>
+
+        <!-- Recents carousel (step 17): the launcher fork opens it for every way to Overview
+             while car mode is on. START_TASKS_FROM_RECENTS: the launcher holds it as the
+             recents component (it is signed with another key than this app, so a signature
+             permission of ours would not do); other apps do not. -->
+        <activity
+            android:name=".CarRecentsActivity"
+            android:exported="true"
+            android:permission="android.permission.START_TASKS_FROM_RECENTS"
+            android:taskAffinity="org.isoline.carmode.recents"
+            android:launchMode="singleTask"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@style/CarRecentsTheme"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density|keyboard|keyboardHidden|navigation">
+            <intent-filter>
+                <action android:name="org.isoline.carmode.RECENTS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
         </activity>
 
         <!-- Settings: the app's icon in the apps list, and a long press on the tile. -->

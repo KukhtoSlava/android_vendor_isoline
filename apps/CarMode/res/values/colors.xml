@@ -4,4 +4,6 @@
     <color name="car_background">@android:color/system_background_light</color>
     <color name="car_surface">@android:color/system_surface_container_light</color>
     <color name="car_on_surface">@android:color/system_on_surface_light</color>
+    <!-- Recents carousel background over the screen it opens on (step 17). -->
+    <color name="car_scrim">#F0FFFFFF</color>
 </resources>

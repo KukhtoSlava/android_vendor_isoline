@@ -43,6 +43,7 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.ViewTreeObserver
 import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
@@ -86,7 +87,13 @@ class CarHomeActivity : Activity() {
     private var bound = false
     private var surfaceReady = false
     private var resumed = false
-    private var taskId = -1
+    // The map slot's task, this instance's own; published in CarSlot for the recents
+    // carousel.
+    private var slotTaskId = -1
+        set(value) {
+            field = value
+            CarSlot.update(this, value)
+        }
     private var lastBounds = Rect()
 
     private var expanded = false
@@ -130,7 +137,7 @@ class CarHomeActivity : Activity() {
                 // The task went away with SystemUI's task organizer (4.15), and the dead
                 // server may not have reported it. On reconnect the new session's
                 // onInitialized starts the navigator again.
-                taskId = -1
+                slotTaskId = -1
                 autoStarted = false
                 lastRefill = 0L
             }
@@ -162,7 +169,7 @@ class CarHomeActivity : Activity() {
         }
 
         override fun onTaskCreated(id: Int, name: ComponentName) = cb {
-            taskId = id
+            slotTaskId = id
             log("cb onTaskCreated $id ${name.flattenToShortString()}")
         }
 
@@ -177,7 +184,7 @@ class CarHomeActivity : Activity() {
 
         override fun onTaskRemovalStarted(id: Int) = cb {
             log("cb onTaskRemovalStarted $id")
-            if (id == taskId) taskId = -1
+            if (id == slotTaskId) slotTaskId = -1
         }
 
         // Back on the navigator's root collapses the map (car mode plan, S3).
@@ -192,7 +199,7 @@ class CarHomeActivity : Activity() {
             log("cb onSessionReleased")
             session = null
             sessionLive = false
-            taskId = -1
+            slotTaskId = -1
             autoStarted = false
             lastRefill = 0L
         }
@@ -232,6 +239,8 @@ class CarHomeActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // This instance owns the slot record from now on (see CarSlot).
+        CarSlot.claim(this)
         // A task snapshot of the car screen shows the slot as it was when the screen left
         // (e.g. still expanded) and is cross-faded with the real window on return (4.25).
         setRecentsScreenshotEnabled(false)
@@ -240,7 +249,16 @@ class CarHomeActivity : Activity() {
         // the embedded task as occluded by an untrusted window (4.3).
         window.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
         window.addPrivateFlags(WindowManager.LayoutParams.PRIVATE_FLAG_TRUSTED_OVERLAY)
+        // No status bar on the car screen (the user's choice, 2026-11-13): the map and the
+        // panel take its strip, the camera cutout included; it comes back with a swipe from
+        // the top and hides again by itself.
+        window.attributes = window.attributes.apply {
+            layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+        }
         buildUi()
+        // After setContentView: the insets controller needs the decor view.
+        hideStatusBar()
         if (debugCommands) {
             // Commands come from `adb shell am broadcast`; the shell holds DUMP, other apps
             // cannot, so they cannot drive this platform-signed app.
@@ -260,6 +278,8 @@ class CarHomeActivity : Activity() {
         super.onResume()
         log("onResume")
         resumed = true
+        // Shown again by the system meanwhile (shade, another app on top): hide it.
+        hideStatusBar()
         // The user in front may have changed, or car mode been entered by someone else
         // (a car dock): buttons in the navigation bar while car mode is on.
         CarModeController.reconcile(this)
@@ -267,7 +287,7 @@ class CarHomeActivity : Activity() {
         if (!orientOverride) requestedOrientation = CarModeController.screenOrientation(this)
         host?.let { if (!sessionLive) createSession(it) }
         // The car screen's task comes back above the map's task: raise the map (4.8).
-        if (taskId != -1) remote { it.reorderTask(true) }
+        if (slotTaskId != -1) remote { it.reorderTask(true) }
         // The navigator's task can be gone while we were away (swiped away in recents,
         // killed): put it back. If it runs outside, the server adopts its task.
         if (autoStarted) refillSlot("slot empty on resume")
@@ -283,6 +303,9 @@ class CarHomeActivity : Activity() {
 
     override fun onDestroy() {
         log("onDestroy finishing=$isFinishing")
+        // Callbacks still on their way belong to a dead instance: dropped (see Callbacks).
+        clientGen++
+        CarSlot.clear(this)
         if (debugCommands) unregisterReceiver(commandReceiver)
         root.viewTreeObserver.removeOnComputeInternalInsetsListener(insetsListener)
         if (isFinishing) remote { it.release() }
@@ -389,9 +412,19 @@ class CarHomeActivity : Activity() {
             }
         }
         setContentView(root)
+        // Only the navigation bar is kept clear: the status bar is hidden (a transient one,
+        // pulled down with a swipe, may cover the top for a moment).
         root.setOnApplyWindowInsetsListener { v, insets ->
-            val bars = insets.getInsets(WindowInsets.Type.systemBars())
+            val bars = insets.getInsets(WindowInsets.Type.navigationBars())
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            // The map may run under the camera cutout, the collapse button may not: in
+            // reverse landscape the cutout sits in the corner the button is anchored to.
+            val cutout = insets.getInsets(WindowInsets.Type.displayCutout())
+            (collapseButton.layoutParams as FrameLayout.LayoutParams).apply {
+                topMargin = cutout.top
+                marginEnd = maxOf(cutout.left, cutout.right)
+            }
+            collapseButton.requestLayout()
             insets
         }
         root.post { applyLayout() }
@@ -400,6 +433,13 @@ class CarHomeActivity : Activity() {
     /** 2/3 + 1/3 split along the long side; expanded = the slot fills the content area. */
     // Content size the split was last computed for.
     private var laidOutFor: Pair<Int, Int>? = null
+
+    private fun hideStatusBar() {
+        window.insetsController?.let {
+            it.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            it.hide(WindowInsets.Type.statusBars())
+        }
+    }
 
     private fun applyLayout() {
         val land = isLandscape()
@@ -474,7 +514,7 @@ class CarHomeActivity : Activity() {
      * Only real frames are ever shown; the navigator's relaunch happens in the dark.
      */
     private fun fadeThrough(toExpanded: Boolean, token: Int) {
-        if (taskId != -1 && surfaceReady) {
+        if (slotTaskId != -1 && surfaceReady) {
             remote {
                 it.fadeForResize(
                     slotBoundsFor(toExpanded),
@@ -623,7 +663,7 @@ class CarHomeActivity : Activity() {
     }
 
     private fun refillSlot(why: String) {
-        if (!refillEnabled || taskId != -1 || host == null || !sessionLive) return
+        if (!refillEnabled || slotTaskId != -1 || host == null || !sessionLive) return
         val nav = NavAppResolver.current(this) ?: return log("$why: no navigator")
         // onTaskCreated of the previous start may still be on its way.
         val now = SystemClock.uptimeMillis()
@@ -665,7 +705,7 @@ class CarHomeActivity : Activity() {
                 clientGen++
                 session = null
                 sessionLive = false
-                taskId = -1
+                slotTaskId = -1
                 autoStarted = false
                 lastRefill = 0L
                 try {
@@ -687,7 +727,7 @@ class CarHomeActivity : Activity() {
                 host = null
                 session = null
                 sessionLive = false
-                taskId = -1
+                slotTaskId = -1
                 // The session's onSessionReleased is dropped (old generation): reset what
                 // it would have, so the next session fills the slot again.
                 autoStarted = false

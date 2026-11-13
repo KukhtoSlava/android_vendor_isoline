@@ -8,4 +8,14 @@
         <item name="android:windowDisablePreview">true</item>
         <item name="android:windowBackground">@color/car_background</item>
     </style>
+
+    <!-- Recents carousel (step 17): translucent, over the screen it opens on, no preview. -->
+    <style name="CarRecentsTheme" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Translucent</item>
+    </style>
 </resources>
