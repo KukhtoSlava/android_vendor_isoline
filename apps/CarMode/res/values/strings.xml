@@ -18,4 +18,6 @@
     <string name="media_pause">Pause</string>
     <string name="media_previous">Previous</string>
     <string name="media_next">Next</string>
+    <string name="apps_loading">Loading apps…</string>
+    <string name="apps_all">All apps</string>
 </resources>

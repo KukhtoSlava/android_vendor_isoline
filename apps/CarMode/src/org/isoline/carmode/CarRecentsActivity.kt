@@ -119,7 +119,13 @@ class CarRecentsActivity : Activity() {
             // A tap beside the cards closes the carousel.
             setOnClickListener { finish() }
             addView(scroll, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-            addView(empty, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+            // Above the cards: the "all apps" tile is there even with no recent tasks.
+            addView(
+                empty,
+                FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.TOP).apply {
+                    topMargin = EMPTY_TOP_DP.dp
+                },
+            )
         }
     }
 
@@ -128,6 +134,12 @@ class CarRecentsActivity : Activity() {
         row.removeAllViews()
         val tasks = recentTasks()
         empty.visibility = if (tasks.isEmpty()) View.VISIBLE else View.GONE
+        addTasks(tasks, seq)
+        // The last tile: all apps (plan, S12).
+        row.addView(allAppsTile())
+    }
+
+    private fun addTasks(tasks: List<ActivityManager.RecentTaskInfo>, seq: Int) {
         val keyguard = getSystemService(android.app.KeyguardManager::class.java)
         for (task in tasks) {
             val card = Card(task)
@@ -208,7 +220,65 @@ class CarRecentsActivity : Activity() {
         runCatching { ActivityTaskManager.getInstance().removeTask(card.task.taskId) }
             .onFailure { Log.w(TAG, "cannot close task ${card.task.taskId}", it) }
         row.removeView(card.view)
-        if (row.childCount == 0) empty.visibility = View.VISIBLE
+        // Only the "all apps" tile left.
+        if (row.childCount <= 1) empty.visibility = View.VISIBLE
+    }
+
+    /** The last tile: opens the car screen's all-apps sheet (step 19). */
+    private fun allAppsTile(): View =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(
+                TextView(context).apply {
+                    text = getString(R.string.apps_all)
+                    setTextColor(getColor(R.color.car_on_surface))
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                    maxLines = 1
+                    setPadding(0, (ICON_DP.dp - 20.dp) / 2, 0, 0)
+                },
+                LinearLayout.LayoutParams(MATCH_PARENT, ICON_DP.dp).apply { bottomMargin = 8.dp },
+            )
+            addView(
+                FrameLayout(context).apply {
+                    setBackgroundColor(getColor(R.color.car_surface))
+                    outlineProvider = object : ViewOutlineProvider() {
+                        override fun getOutline(view: View, outline: Outline) {
+                            outline.setRoundRect(
+                                0, 0, view.width, view.height, CORNER_DP.dp.toFloat())
+                        }
+                    }
+                    clipToOutline = true
+                    addView(
+                        ImageView(context).apply {
+                            setImageResource(R.drawable.ic_all_apps)
+                            imageTintList = android.content.res.ColorStateList.valueOf(
+                                getColor(R.color.car_on_surface))
+                        },
+                        FrameLayout.LayoutParams(48.dp, 48.dp, Gravity.CENTER),
+                    )
+                },
+                LinearLayout.LayoutParams(CARD_DP.dp, tileHeight()),
+            )
+            setOnClickListener {
+                Log.i(TAG, "all apps")
+                startActivity(
+                    Intent(this@CarRecentsActivity, CarHomeActivity::class.java)
+                        .putExtra(CarHomeActivity.EXTRA_OPEN_APPS, true)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+                finish()
+            }
+            layoutParams = LinearLayout.LayoutParams(CARD_DP.dp, WRAP_CONTENT).apply {
+                marginStart = GAP_DP.dp / 2
+                marginEnd = GAP_DP.dp / 2
+            }
+        }
+
+    // As a task card's snapshot: the screen's proportions within the screen's height.
+    private fun tileHeight(): Int {
+        val dm = resources.displayMetrics
+        val byWidth = CARD_DP.dp * dm.heightPixels / dm.widthPixels.coerceAtLeast(1)
+        return byWidth.coerceAtMost(dm.heightPixels * 2 / 3)
     }
 
     /** One task: app icon and name, the task's snapshot. Tap — switch, swipe up — close. */
@@ -342,5 +412,6 @@ class CarRecentsActivity : Activity() {
         const val CORNER_DP = 16
         const val ANIM_MS = 200L
         const val FLING_MS = 250L
+        const val EMPTY_TOP_DP = 96
     }
 }

@@ -17,6 +17,7 @@
 package org.isoline.carmode
 
 import android.app.Activity
+import android.animation.ValueAnimator
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
@@ -37,6 +38,7 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -51,6 +53,13 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import org.isoline.carmode.apps.AppCatalog
+import org.isoline.carmode.apps.AppEntry
+import org.isoline.carmode.apps.AppsSheet
+import org.isoline.carmode.apps.SheetBackCatcher
+import org.isoline.carmode.apps.Tongue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
@@ -74,6 +83,7 @@ import kotlin.math.abs
  *   am broadcast -a org.isoline.carmode.CMD -p org.isoline.carmode --es cmd <cmd>
  *   start:<package>[:multi]  expand  collapse  toggle  remove  release
  *   dump[:<nonce>]  orient:land|rland|port|free  refill:on|off  unbind  bind
+ *   apps[:close]
  */
 class CarHomeActivity : Activity() {
 
@@ -86,6 +96,23 @@ class CarHomeActivity : Activity() {
     // Media card (step 18): the session it shows, and the card's lifecycle.
     private val media by lazy { MediaRepository(this) }
     private val composeHost = ComposeHost()
+    // All-apps sheet (step 19): 0 closed .. 1 open, driven by the swipe on the collapsed
+    // map, the tongue, the carousel's tile; the catalog behind it.
+    private val catalog by lazy { AppCatalog(this) }
+    private val sheetProgress = mutableFloatStateOf(0f)
+    // Whether the sheet comes from the bottom (landscape) or the right (portrait).
+    private val sheetFromBottom = mutableStateOf(true)
+    private var sheetAnimator: ValueAnimator? = null
+    private var velocity: VelocityTracker? = null
+    private lateinit var tongue: ComposeView
+    private val sheetOpen: Boolean
+        get() = sheetProgress.floatValue > 0f
+    // Back while the sheet is up (see SheetBackCatcher).
+    private val sheetBack by lazy {
+        SheetBackCatcher(this, onBack = { closeSheet() }, onDismiss = { closeSheetNow() })
+    }
+    // Locale and density the catalog was loaded for (labels, order, icon size).
+    private var catalogConfig: Pair<android.os.LocaleList, Int>? = null
 
     private var host: ICarMapService? = null
     // The current session's binder (from ICarMapService.create); all calls go through it.
@@ -195,10 +222,17 @@ class CarHomeActivity : Activity() {
             if (id == slotTaskId) slotTaskId = -1
         }
 
-        // Back on the navigator's root collapses the map (car mode plan, S3).
+        // Back goes to the navigator (the car screen's window is not focusable, 4.2); on its
+        // root it comes here: it closes the sheet if one is up (the collapsed map cannot be
+        // used, so the navigator is at its root then), else collapses the map (plan, S3).
         override fun onBackPressedOnTaskRoot(id: Int) = cb {
-            log("cb onBackPressedOnTaskRoot $id -> collapse")
-            setExpanded(false)
+            if (sheetOpen) {
+                log("cb onBackPressedOnTaskRoot $id -> close the sheet")
+                closeSheet()
+            } else {
+                log("cb onBackPressedOnTaskRoot $id -> collapse")
+                setExpanded(false)
+            }
         }
 
         // Terminal: the server dropped this session (release, another client took over,
@@ -268,6 +302,8 @@ class CarHomeActivity : Activity() {
         // Compose looks the owners up from the window's root (the decor view).
         composeHost.attach(window.decorView)
         media.start()
+        catalog.start()
+        catalogConfig = resources.configuration.let { it.locales to it.densityDpi }
         // After setContentView: the insets controller needs the decor view.
         hideStatusBar()
         if (debugCommands) {
@@ -282,6 +318,9 @@ class CarHomeActivity : Activity() {
             )
         }
         bindHost()
+        // The carousel's "all apps" tile, if this instance was created for it (otherwise
+        // it arrives in onNewIntent): open once on screen.
+        if (intent?.getBooleanExtra(EXTRA_OPEN_APPS, false) == true) openSheetOnResume = true
         log("onCreate")
     }
 
@@ -292,6 +331,10 @@ class CarHomeActivity : Activity() {
         composeHost.resume()
         // Shown again by the system meanwhile (shade, another app on top): hide it.
         hideStatusBar()
+        if (openSheetOnResume) {
+            openSheetOnResume = false
+            openSheet()
+        }
         // The user in front may have changed, or car mode been entered by someone else
         // (a car dock): buttons in the navigation bar while car mode is on.
         CarModeController.reconcile(this)
@@ -308,7 +351,11 @@ class CarHomeActivity : Activity() {
     override fun onPause() {
         super.onPause()
         composeHost.pause()
+        // The sheet is transient: another app on top ends it, and with it its key-focus
+        // window (SheetBackCatcher), which would otherwise take Back from that app. Not
+        // resumed first: nothing (a late drag event) can open it again (see setSheet).
         resumed = false
+        closeSheetNow()
         // Leaving the screen mid-transition: finish it now, without animation.
         if (animating) setExpandedNow(pendingExpanded ?: animTarget)
         log("onPause")
@@ -317,6 +364,9 @@ class CarHomeActivity : Activity() {
     override fun onDestroy() {
         log("onDestroy finishing=$isFinishing")
         media.stop()
+        catalog.destroy()
+        sheetAnimator?.cancel()
+        sheetBack.hide()
         composeHost.destroy()
         // Callbacks still on their way belong to a dead instance: dropped (see Callbacks).
         clientGen++
@@ -339,13 +389,36 @@ class CarHomeActivity : Activity() {
             if (resumed) setExpanded(true) else setExpandedNow(true)
             return
         }
-        // Home in car mode (CAR_DOCK) and the car screen's own start: collapse.
+        if (intent.getBooleanExtra(EXTRA_OPEN_APPS, false)) {
+            // The carousel's "all apps" tile.
+            log("onNewIntent -> apps sheet")
+            setExpandedNow(false)
+            openSheet()
+            return
+        }
+        // Home in car mode (CAR_DOCK) and the car screen's own start: collapse, no sheet.
         log("onNewIntent -> collapse")
+        closeSheetNow()
         if (resumed) setExpanded(false) else setExpandedNow(false)
+    }
+
+    // The activity handles its configuration changes itself (manifest): the catalog's
+    // labels, order and icon size follow a new locale or density.
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val now = newConfig.locales to newConfig.densityDpi
+        if (catalogConfig != null && now != catalogConfig) {
+            catalogConfig = now
+            catalog.refresh()
+        }
     }
 
     @Deprecated("Back on the car screen itself")
     override fun onBackPressed() {
+        if (sheetOpen) {
+            closeSheet()
+            return
+        }
         if (expanded) setExpanded(false)
         // Collapsed: Back on the car screen does nothing; car mode is left from its tile.
     }
@@ -393,6 +466,11 @@ class CarHomeActivity : Activity() {
             FrameLayout(this).apply {
                 addView(surfaceView, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
                 addView(catcher, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+                // The tongue at the collapsed map's edge (step 19): above the touch catcher.
+                tongue = ComposeView(context).apply {
+                    setContent { Tongue(horizontal = sheetFromBottom.value) }
+                }
+                addView(tongue, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
                 addView(
                     collapseButton,
                     FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.TOP or Gravity.END),
@@ -420,6 +498,24 @@ class CarHomeActivity : Activity() {
             }
         root.addView(slot)
         root.addView(panel)
+        // The all-apps sheet over the map and the media card (step 19).
+        root.addView(
+            ComposeView(this).apply {
+                setContent {
+                    val apps by catalog.apps.collectAsState()
+                    AppsSheet(
+                        progress = sheetProgress.floatValue,
+                        fromBottom = sheetFromBottom.value,
+                        apps = apps,
+                        onLaunch = ::launchFromSheet,
+                        onDrag = { delta -> setSheet(sheetProgress.floatValue + delta) },
+                        onDragEnd = ::settleSheet,
+                        onClose = ::closeSheet,
+                    )
+                }
+            },
+            FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT),
+        )
         root.viewTreeObserver.addOnComputeInternalInsetsListener(insetsListener)
         // Recompute the split whenever the content area changes: rotation, and system bar
         // insets alone (car mode switches the navigation bar to buttons: same window, other
@@ -487,6 +583,15 @@ class CarHomeActivity : Activity() {
         panel.visibility = if (panelShown) View.VISIBLE else View.GONE
         collapseButton.visibility = if (expanded && !animating) View.VISIBLE else View.GONE
         catcher.visibility = if (!expanded && !animating) View.VISIBLE else View.GONE
+        // The tongue: bottom centre of the map in landscape, its right edge in portrait.
+        sheetFromBottom.value = land
+        tongue.visibility = catcher.visibility
+        tongue.layoutParams = FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
+            gravity = if (land) Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            else Gravity.END or Gravity.CENTER_VERTICAL
+        }
+        // The map expanded or on its way: no sheet over it.
+        if (expanded || animating) closeSheetNow()
         slot.layoutParams = slotLp
         panel.layoutParams = panelLp
         root.requestLayout()
@@ -609,25 +714,153 @@ class CarHomeActivity : Activity() {
     private var downY = 0f
     private var dragging = false
 
+    /**
+     * The collapsed map only shows (plan, S2/S11): a tap expands it; a drag along the axis
+     * (up in landscape, right to left in portrait) pulls the all-apps sheet, which follows
+     * the finger and settles open past 22 % or with a fling.
+     */
     private fun onSlotTouch(v: View, e: MotionEvent): Boolean {
         val slop = ViewConfiguration.get(this).scaledTouchSlop
+        val land = isLandscape()
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downX = e.rawX
                 downY = e.rawY
                 dragging = false
+                velocity?.recycle()
+                velocity = VelocityTracker.obtain().also { it.addMovement(e) }
             }
             MotionEvent.ACTION_MOVE -> {
-                val along = if (isLandscape()) downY - e.rawY else downX - e.rawX
-                val across = if (isLandscape()) e.rawX - downX else e.rawY - downY
+                velocity?.addMovement(e)
+                val along = if (land) downY - e.rawY else downX - e.rawX
+                val across = if (land) e.rawX - downX else e.rawY - downY
                 if (!dragging && along > slop && along > abs(across)) {
                     dragging = true
+                    sheetAnimator?.cancel()
                     log("slot: sheet drag")
                 }
+                if (dragging) setSheet(along / sheetExtent())
             }
-            MotionEvent.ACTION_UP -> if (!dragging) setExpanded(true)
+            MotionEvent.ACTION_UP -> {
+                velocity?.addMovement(e)
+                if (dragging) {
+                    val vt = velocity
+                    vt?.computeCurrentVelocity(1000)
+                    // Towards open is positive: up in landscape, to the left in portrait.
+                    val px = if (land) -(vt?.yVelocity ?: 0f) else -(vt?.xVelocity ?: 0f)
+                    settleSheet(px / sheetExtent())
+                } else if (onTongue(e)) {
+                    openSheet()
+                } else {
+                    setExpanded(true)
+                }
+                velocity?.recycle()
+                velocity = null
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                if (dragging) settleSheet(0f)
+                velocity?.recycle()
+                velocity = null
+            }
         }
         return true
+    }
+
+    // ---- all-apps sheet (step 19) ----
+
+    // A tap on the tongue's area opens the sheet (the tongue itself takes no touches).
+    private fun onTongue(e: MotionEvent): Boolean {
+        if (tongue.visibility != View.VISIBLE) return false
+        val r = Rect()
+        return tongue.getGlobalVisibleRect(r) && r.contains(e.rawX.toInt(), e.rawY.toInt())
+    }
+
+    // The length of the sheet's travel: the content's height (landscape) or width.
+    private fun sheetExtent(): Float =
+        (if (isLandscape()) contentHeight() else contentWidth()).coerceAtLeast(1).toFloat()
+
+    // Every way the sheet moves comes here: off screen it stays closed, so its key-focus
+    // window never appears over another app.
+    private fun setSheet(value: Float) {
+        val wasOpen = sheetOpen
+        sheetProgress.floatValue = if (resumed) value.coerceIn(0f, 1f) else 0f
+        if (sheetOpen != wasOpen) {
+            if (sheetOpen) sheetBack.show() else sheetBack.hide()
+        }
+    }
+
+    /** Settles a dragged sheet; [velocity]: progress per second, positive towards open. */
+    private fun settleSheet(velocity: Float) {
+        val open = when {
+            velocity > SHEET_FLING -> true
+            velocity < -SHEET_FLING -> false
+            else -> sheetProgress.floatValue > SHEET_OPEN_AT
+        }
+        animateSheet(if (open) 1f else 0f)
+    }
+
+    private fun openSheet() {
+        if (expanded || animating) return
+        if (!resumed) {
+            // Only on screen: the sheet's key-focus window must not sit over another app.
+            // The carousel's tile arrives (onNewIntent) before onResume: open there.
+            openSheetOnResume = true
+            return
+        }
+        log("apps sheet: open")
+        animateSheet(1f)
+    }
+
+    // An open request that came while the car screen was not on screen (see openSheet).
+    private var openSheetOnResume = false
+
+    private fun closeSheet() {
+        if (sheetOpen) log("apps sheet: close")
+        animateSheet(0f)
+    }
+
+    private fun closeSheetNow() {
+        openSheetOnResume = false
+        sheetAnimator?.cancel()
+        setSheet(0f)
+    }
+
+    private fun animateSheet(target: Float) {
+        sheetAnimator?.cancel()
+        // Off screen nothing animates (a late settle after onPause would otherwise reopen
+        // the sheet on a quick resume): it is just closed.
+        if (!resumed) {
+            setSheet(0f)
+            return
+        }
+        val from = sheetProgress.floatValue
+        if (from == target) return
+        sheetAnimator = ValueAnimator.ofFloat(from, target).apply {
+            duration = (SHEET_ANIM_MS * abs(target - from)).toLong().coerceAtLeast(1L)
+            interpolator = DecelerateInterpolator()
+            addUpdateListener { setSheet(it.animatedValue as Float) }
+            start()
+        }
+    }
+
+    /**
+     * A tap in the sheet: the app opens full screen over the car screen and the sheet
+     * closes; the navigator in the map slot is not started again — the sheet closes and
+     * the map expands (plan, S5).
+     */
+    private fun launchFromSheet(app: AppEntry) {
+        // The navigator in the slot is this user's; the same app in a work profile is
+        // another app (badged in the sheet) and starts like any other.
+        if (app.component.packageName == NavAppResolver.current(this) &&
+            app.user == android.os.Process.myUserHandle()) {
+            log("apps sheet: the navigator -> expand")
+            closeSheetNow()
+            setExpanded(true)
+            return
+        }
+        log("apps sheet: launch ${app.component.flattenToShortString()}")
+        closeSheetNow()
+        catalog.launch(app)
     }
 
     private fun slotBounds(): Rect {
@@ -734,6 +967,7 @@ class CarHomeActivity : Activity() {
                     log("release failed: $e")
                 }
             }
+            "apps" -> if (arg == "close") closeSheet() else openSheet()
             "refill" -> {
                 refillEnabled = arg != "off"
                 log("refill $refillEnabled")
@@ -791,6 +1025,13 @@ class CarHomeActivity : Activity() {
         const val ACTION_CMD = "org.isoline.carmode.CMD"
         const val ACTION_CAR_MAP = "org.isoline.carmode.CAR_MAP"
         const val EXTRA_EXPAND = "org.isoline.carmode.EXPAND"
+        // Opens the all-apps sheet (the recents carousel's tile).
+        const val EXTRA_OPEN_APPS = "org.isoline.carmode.OPEN_APPS"
+        // Sheet: settles open past this share of its travel, or with a fling faster than
+        // this many travels per second (plan: 20-25 %); open/close takes up to this long.
+        const val SHEET_OPEN_AT = 0.22f
+        const val SHEET_FLING = 1.5f
+        const val SHEET_ANIM_MS = 280L
         const val SYSTEMUI_PACKAGE = "com.android.systemui"
         const val GAP_DP = 8
         // A start is not repeated while its onTaskCreated may still be on its way.

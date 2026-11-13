@@ -18,4 +18,6 @@
     <string name="media_pause">Пауза</string>
     <string name="media_previous">Назад</string>
     <string name="media_next">Вперёд</string>
+    <string name="apps_loading">Загрузка приложений…</string>
+    <string name="apps_all">Все приложения</string>
 </resources>

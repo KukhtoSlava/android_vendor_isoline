@@ -13,7 +13,8 @@
     <!-- Find navigators and their launch activities. -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <!-- PRIVATE_FLAG_TRUSTED_OVERLAY (signature|module|recents): without it InputDispatcher
-         drops touches to the embedded task as occluded by an untrusted window. -->
+         drops touches to the embedded task as occluded by an untrusted window. Also the
+         all-apps sheet's 1x1 key-focus window for Back (TYPE_SYSTEM_DIALOG, step 19). -->
     <uses-permission android:name="android.permission.INTERNAL_SYSTEM_WINDOW" />
     <!-- Car mode (step 15): the navigation bar mode overlay is switched to buttons while
          car mode is on (signature|privileged). -->
