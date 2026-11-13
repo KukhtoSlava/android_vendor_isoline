@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Car mode: home, a house with a door. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportWidth="20"
+    android:viewportHeight="20">
+
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M9.13,2.75 C9.63,2.33 10.37,2.33 10.87,2.75 L17.05,7.95 C17.66,8.46 17.3,9.45 16.5,9.45 H15.75 V16.25 C15.75,16.94 15.19,17.5 14.5,17.5 H11.75 V12.75 C11.75,12.2 11.3,11.75 10.75,11.75 H9.25 C8.7,11.75 8.25,12.2 8.25,12.75 V17.5 H5.5 C4.81,17.5 4.25,16.94 4.25,16.25 V9.45 H3.5 C2.7,9.45 2.34,8.46 2.95,7.95 Z" />
+</vector>

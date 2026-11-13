@@ -31,9 +31,11 @@ PRODUCT_PACKAGES += \
 
 # Car mode (step 14): the car screen app; CarMapService lives in the SystemUI fork.
 # Step 15: the framework starts the car screen as the car dock in car mode.
+# Step 16: the navigation bar's car mode icons (enabled by the app with car mode).
 PRODUCT_PACKAGES += \
     CarMode \
     IsolineCarModeOverlay \
+    IsolineCarModeNavIconsOverlay \
     privapp-permissions-isoline-carmode.xml \
     sysconfig-isoline-carmode.xml
 

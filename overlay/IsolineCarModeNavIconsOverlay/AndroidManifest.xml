@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+
+     Car mode (step 16): the navigation bar's button icons while car mode is on. On phones
+     Android 17 draws the three-button bar in the launcher's taskbar (Launcher3QuickStep,
+     NavbarButtonsViewController, quickstep/res/drawable/ic_sysbar_*), not in SystemUI. Not
+     static: the car mode app (CarModeController) enables it with car mode and disables it
+     after; the taskbar is recreated on the resulting configuration change (assets paths).
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.isoline.overlay.carmode.navicons">
+
+    <overlay
+        android:isStatic="false"
+        android:priority="1000"
+        android:targetPackage="com.android.launcher3" />
+
+    <application android:hasCode="false" />
+</manifest>

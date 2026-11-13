@@ -18,6 +18,9 @@
     <!-- Car mode (step 15): the navigation bar mode overlay is switched to buttons while
          car mode is on (signature|privileged). -->
     <uses-permission android:name="android.permission.CHANGE_OVERLAY_PACKAGES" />
+    <!-- Notification bubbles off while car mode is on (step 16): Settings.Secure
+         notification_bubbles (signature|privileged|development, privapp allowlist). -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
     <!-- Receive ACTION_ENTER/EXIT_CAR_MODE_PRIORITIZED, sent only to holders of this
          permission (signature|privileged). -->
     <uses-permission android:name="android.permission.HANDLE_CAR_MODE_CHANGES" />

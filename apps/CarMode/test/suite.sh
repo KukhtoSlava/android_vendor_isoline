@@ -85,6 +85,11 @@ launcher() { adb shell am start -a android.intent.action.MAIN -c android.intent.
 tid() { std | grep "$1" | head -1 | cut -d' ' -f1; }
 clean() { for t in $(std | grep -E "$APPS" | cut -d' ' -f1); do adb shell am stack remove $t; done; }
 
+# The suite drives the car screen outside car mode (step 15): in car mode Home and the
+# session tests behave differently and fail for that reason alone.
+if adb shell dumpsys uimode | grep -q "mCarModeEnabled=true"; then
+    echo "car mode is on: turn it off first"; exit 2
+fi
 # Test properties: their values before the run are restored on any exit (interrupt, adb
 # failure). An unset property reads as "" and is restored as "" (= default).
 PROPS="debug.isoline.carmap.release_poll_ms debug.isoline.carmap.any_app debug.isoline.carmap.adopt_delay_ms debug.isoline.carmap.deny"

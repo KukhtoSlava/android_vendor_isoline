@@ -26,6 +26,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.os.UserHandle
+import android.provider.Settings
 import android.util.Log
 
 /**
@@ -33,33 +34,20 @@ import android.util.Log
  * config_enableCarDockHomeLaunch (IsolineCarModeOverlay) the system starts the CAR_DOCK
  * activity, CarHomeActivity, and Home leads there while the mode is on.
  *
- * While car mode is on, the navigation bar has three buttons (gestures go to the launcher's
- * own recents and home, past the car screen). This is not done as "switch on enter, put
- * back on exit": car mode can be turned on and off by others (a car dock, another app at a
- * higher priority, the system's notification, `cmd uimode`), the process can die anywhere
- * in between, and the user can change the navigation mode during car mode. Instead,
- * [reconcile] compares what is (car mode on or off, the navigation overlay enabled now)
- * with a small persistent record of what this app did, and brings the two in line. Every
- * occasion calls it: the car mode broadcasts and boot (CarModeReceiver), the tile, the
- * settings, the car screen.
- *
- * Record (per user, like the navigation overlay):
- *  - [PREF_PHASE] NONE: nothing done; SWITCHING: about to switch to buttons ([PREF_SAVED_NAV]
- *    holds the mode to come back to); INSTALLED: buttons are ours;
- *  - [PREF_USER_KEPT]: the user changed the navigation mode during this car mode — it is
- *    theirs, not switched again until car mode ends.
+ * While car mode is on (steps 15, 16): the navigation bar has three buttons (gestures go
+ * to the launcher's own recents and home, past the car screen) with car mode icons;
+ * notification bubbles are off (they would float over the map). This is not done as
+ * "switch on enter, put back on exit": car mode can be turned on and off by others (a car
+ * dock, another app at a higher priority, the system's notification, `cmd uimode`), the
+ * process can die anywhere in between, and the user can change a setting during car mode.
+ * Instead, [reconcile] compares what is with a small persistent record of what this app did
+ * and brings the two in line (TemporaryOverride). Every occasion calls it: the car mode
+ * broadcasts and boot (CarModeReceiver), the tile, the settings, the car screen.
  */
 object CarModeController {
     private const val TAG = "CarMode"
     const val PREFS_NAME = "carmode"
     const val PREF_ORIENTATION = "orientation"
-
-    private const val PREF_PHASE = "nav_phase"
-    private const val PREF_SAVED_NAV = "saved_nav_overlay"
-    private const val PREF_USER_KEPT = "nav_user_kept"
-    private const val PHASE_NONE = 0
-    private const val PHASE_SWITCHING = 1
-    private const val PHASE_INSTALLED = 2
 
     const val ORIENTATION_AUTO = "auto"
     const val ORIENTATION_LANDSCAPE = "landscape"
@@ -67,6 +55,7 @@ object CarModeController {
 
     private const val NAV_CATEGORY = "com.android.internal.navigation_bar_mode"
     private const val NAV_3BUTTON = "com.android.internal.systemui.navbar.threebutton"
+    private const val NAV_ICONS_OVERLAY = "org.isoline.overlay.carmode.navicons"
 
     // How long a caller waits for car mode to reach the requested state (UiModeManagerService
     // broadcasts and applies it asynchronously), and how often it looks.
@@ -129,100 +118,75 @@ object CarModeController {
     }
 
     /**
-     * Brings the navigation bar in line with car mode for this user (see the class comment).
-     * Idempotent; safe to call any time on the main thread.
+     * Brings the user's settings in line with car mode (see the class comment): navigation
+     * bar on buttons with car mode icons, notification bubbles off. Idempotent; safe to call
+     * any time on the main thread.
      */
     fun reconcile(context: Context) {
         val prefs = prefs(context)
         val om = context.getSystemService(OverlayManager::class.java) ?: return
         val user = UserHandle.of(UserHandle.myUserId())
-        val current = runCatching {
-            om.getOverlayInfosForTarget("android", user)
-                .firstOrNull { it.category == NAV_CATEGORY && it.isEnabled }?.packageName
-        }.onFailure { Log.w(TAG, "cannot read the navigation mode", it) }.getOrElse { return }
-        var phase = prefs.getInt(PREF_PHASE, PHASE_NONE)
-        val saved = prefs.getString(PREF_SAVED_NAV, null)
         val active = isActive(context)
+        // Car mode is global, the settings are per user: only the user in front gets them
+        // (the broadcasts reach every running user); giving back works for any user.
+        // (UserManager.isUserForeground needs no cross-user permission, unlike
+        // ActivityManager.getCurrentUser.)
+        val foreground =
+            context.getSystemService(android.os.UserManager::class.java)?.isUserForeground == true
 
-        // Died between storing and recording the switch, and the bar is not on buttons: the
-        // switch never happened, or the user has changed the mode since. The two cannot be
-        // told apart, so the current mode is taken as the user's for this car mode.
-        if (phase == PHASE_SWITCHING && current != NAV_3BUTTON) {
-            Log.i(TAG, "interrupted switch, keeping $current")
-            keepUsersChoice(prefs)
-            phase = PHASE_NONE
-        }
-        if (phase == PHASE_SWITCHING) {
-            // Switched, the process died before it was recorded.
-            if (!prefs.edit().putInt(PREF_PHASE, PHASE_INSTALLED).commit()) {
-                Log.w(TAG, "cannot record the switch")
-            }
-            phase = PHASE_INSTALLED
-        }
+        // Icons first: the navigation bar reads them when it switches to buttons.
+        if (active) setIcons(om, user, true)
 
-        if (active) {
-            if (phase == PHASE_INSTALLED && current != NAV_3BUTTON) {
-                // The user picked another mode during car mode: theirs from now on.
-                Log.i(TAG, "navigation mode changed to $current during car mode, keeping it")
-                keepUsersChoice(prefs)
-                return
-            }
-            if (phase != PHASE_NONE || prefs.getBoolean(PREF_USER_KEPT, false)) return
-            if (current == null || current == NAV_3BUTTON) return
-            // Car mode is global, the navigation overlay is per user: only the user in front
-            // gets buttons (the broadcasts reach every running user).
-            // (UserManager.isUserForeground needs no cross-user permission, unlike
-            // ActivityManager.getCurrentUser.)
-            val um = context.getSystemService(android.os.UserManager::class.java)
-            if (um?.isUserForeground != true) return
-            val recorded = prefs.edit()
-                .putString(PREF_SAVED_NAV, current)
-                .putInt(PREF_PHASE, PHASE_SWITCHING)
-                .commit()
-            if (!recorded) {
-                // Without a record the mode could not be put back: do not switch.
-                Log.w(TAG, "cannot store the navigation mode, not switching to buttons")
-                return
-            }
-            runCatching { om.setEnabledExclusiveInCategory(NAV_3BUTTON, user) }
-                .onSuccess {
-                    // If this is lost, SWITCHING with buttons on is recovered as INSTALLED.
-                    if (!prefs.edit().putInt(PREF_PHASE, PHASE_INSTALLED).commit()) {
-                        Log.w(TAG, "navigation bar: $current -> buttons, not recorded")
-                    } else {
-                        Log.i(TAG, "navigation bar: $current -> buttons")
-                    }
-                }
-                .onFailure {
-                    clear(prefs)
-                    Log.w(TAG, "cannot switch the navigation bar to buttons", it)
-                }
-            return
-        }
+        TemporaryOverride(
+            prefs, "nav", NAV_3BUTTON,
+            read = {
+                runCatching {
+                    om.getOverlayInfosForTarget("android", user)
+                        .firstOrNull { it.category == NAV_CATEGORY && it.isEnabled }?.packageName
+                }.onFailure { Log.w(TAG, "cannot read the navigation mode", it) }.getOrNull()
+            },
+            write = { pkg ->
+                runCatching { om.setEnabledExclusiveInCategory(pkg, user) }
+                    .onFailure { Log.w(TAG, "cannot set the navigation mode $pkg", it) }
+                    .isSuccess
+            },
+            stillValid = { pkg ->
+                runCatching { om.getOverlayInfo(pkg, user) != null }.getOrDefault(true)
+            },
+            // The keys of step 15: a record written by it is still given back.
+            phaseKey = "nav_phase",
+            savedKey = "saved_nav_overlay",
+            keptKey = "nav_user_kept",
+        ).reconcile(active, foreground)
 
-        // Car mode is off. A failed clear is retried by the next reconciliation while car
-        // mode stays off (every occasion calls it).
-        if (prefs.contains(PREF_USER_KEPT) && !prefs.edit().remove(PREF_USER_KEPT).commit()) {
-            Log.w(TAG, "cannot clear the user's navigation choice")
-        }
-        if (phase != PHASE_INSTALLED) return
-        if (current != NAV_3BUTTON || saved == null) {
-            // The user changed it meanwhile (their choice stands), or nothing to go back to.
-            clear(prefs)
-            return
-        }
-        runCatching { om.setEnabledExclusiveInCategory(saved, user) }
-            .onSuccess {
-                clear(prefs)
-                Log.i(TAG, "navigation bar: back to $saved")
-            }
-            .onFailure {
-                // Kept for the next occasion unless the overlay is gone for good.
-                val exists = runCatching { om.getOverlayInfo(saved, user) != null }
-                    .getOrDefault(true)
-                if (!exists) clear(prefs)
-                Log.w(TAG, "cannot restore the navigation bar ($saved, exists=$exists)", it)
-            }
+        // Notification bubbles: the global switch NotificationManagerService reads.
+        val resolver = context.contentResolver
+        TemporaryOverride(
+            prefs, "bubbles", "0",
+            read = {
+                Settings.Secure.getInt(resolver, Settings.Secure.NOTIFICATION_BUBBLES, 1)
+                    .toString()
+            },
+            write = { value ->
+                runCatching {
+                    Settings.Secure.putInt(
+                        resolver, Settings.Secure.NOTIFICATION_BUBBLES, value.toInt())
+                }.onFailure { Log.w(TAG, "cannot set notification bubbles", it) }
+                    .getOrDefault(false)
+            },
+        ).reconcile(active, foreground)
+
+        if (!active) setIcons(om, user, false)
+    }
+
+    // The car mode icons of the navigation bar (IsolineCarModeNavIconsOverlay): on exactly
+    // while car mode is on, for any user (they only show with buttons anyway).
+    private fun setIcons(om: OverlayManager, user: UserHandle, enabled: Boolean) {
+        val info = runCatching { om.getOverlayInfo(NAV_ICONS_OVERLAY, user) }.getOrNull()
+        if (info == null || info.isEnabled == enabled) return
+        runCatching { om.setEnabled(NAV_ICONS_OVERLAY, enabled, user) }
+            .onSuccess { Log.i(TAG, "car mode navigation icons: $enabled") }
+            .onFailure { Log.w(TAG, "cannot switch the navigation icons", it) }
     }
 
     /** requestedOrientation for the car screen, from the settings. */
@@ -233,22 +197,6 @@ object CarModeController {
             // Follows the device and the user's rotation lock.
             else -> ActivityInfo.SCREEN_ORIENTATION_FULL_USER
         }
-
-    private fun clear(prefs: android.content.SharedPreferences) {
-        if (!prefs.edit().remove(PREF_SAVED_NAV).putInt(PREF_PHASE, PHASE_NONE).commit()) {
-            Log.w(TAG, "cannot clear the navigation record")
-        }
-    }
-
-    // One transaction: a crash between "cleared" and "user's choice" would switch back.
-    private fun keepUsersChoice(prefs: android.content.SharedPreferences) {
-        val ok = prefs.edit()
-            .remove(PREF_SAVED_NAV)
-            .putInt(PREF_PHASE, PHASE_NONE)
-            .putBoolean(PREF_USER_KEPT, true)
-            .commit()
-        if (!ok) Log.w(TAG, "cannot record the user's navigation mode")
-    }
 
     private fun uiMode(context: Context) = context.getSystemService(UiModeManager::class.java)
 
