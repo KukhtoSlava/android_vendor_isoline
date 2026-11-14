@@ -60,10 +60,12 @@
 
         <!-- The car screen. configChanges: it must survive rotation and the uiMode change of
              entering car mode without being recreated (the session and the surface would go
-             away). No launcher entry: car mode starts it as the car dock (CAR_DOCK with
-             dock_home: Home leads here while car mode is on). Its own task affinity: a
-             singleTask activity would otherwise start in the app's task with the settings on
-             top of it. -->
+             away), and the overlay changes that come with it (assetsPaths: the navigation bar
+             mode overlay targets android; recreating the screen while the navigator was
+             still launching lost the slot's task, step 21). No launcher entry: car mode
+             starts it as the car dock (CAR_DOCK with dock_home: Home leads here while car
+             mode is on). Its own task affinity: a singleTask activity would otherwise start
+             in the app's task with the settings on top of it. -->
         <activity
             android:name=".CarHomeActivity"
             android:exported="true"
@@ -74,7 +76,7 @@
             android:resumeWhilePausing="true"
             android:excludeFromRecents="true"
             android:resizeableActivity="true"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density|fontScale|locale|layoutDirection|keyboard|keyboardHidden|navigation|colorMode">
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density|fontScale|locale|layoutDirection|keyboard|keyboardHidden|navigation|colorMode|assetsPaths">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.DEFAULT" />

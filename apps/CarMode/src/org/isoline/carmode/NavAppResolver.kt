@@ -104,6 +104,21 @@ object NavAppResolver {
             .filter { it != context.packageName && pm.getLaunchIntentForPackage(it) != null }
     }
 
+    /**
+     * Calls [onChange] (main thread) whenever the chosen navigator changes. The returned
+     * listener must be kept by the caller (SharedPreferences holds it weakly) and passed to
+     * [unlisten].
+     */
+    fun listen(context: Context, onChange: () -> Unit) =
+        android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == PREF_NAV) onChange()
+        }.also { prefs(context).registerOnSharedPreferenceChangeListener(it) }
+
+    fun unlisten(
+        context: Context,
+        listener: android.content.SharedPreferences.OnSharedPreferenceChangeListener,
+    ) = prefs(context).unregisterOnSharedPreferenceChangeListener(listener)
+
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 }

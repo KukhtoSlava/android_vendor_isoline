@@ -243,6 +243,31 @@ check "moved-out task not re-adopted" "$([ "$(slot)" = 0 ] && std | grep -q 'ful
 setp debug.isoline.carmap.deny ""
 c collapse; sleep 1.5; drop_loose; c refill:on; c start:org.lineageos.jelly; sleep 4
 
+# 10f lost launch (step 21): Shell gives up on a launch and no task comes (the task went to
+# another TaskView's launch, e.g. a released session's for a single-task navigator).
+# SystemUI starts it again once, after the launch's adoption window, in a fresh TaskView;
+# not a second time; not after a remove. Hook: every new value of lose_launch loses the
+# next launch.
+c refill:off; c remove; sleep 3; drop_loose
+# Not restored at the end (not in PROPS): every value is acted on once, so the last one,
+# already used, must stay; restoring an older one would lose the next real launch.
+lose() { setp debug.isoline.carmap.lose_launch "t$RANDOM$RANDOM"; }
+clr; lose; c start:org.lineageos.jelly
+waitfor 15 '[ "$(slot)" = 1 ]'
+check "lost launch started again" "$(L | grep -q 'launch of org.lineageos.jelly lost' && [ "$(slot)" = 1 ] && [ "$(loose)" = 0 ] && echo ok || echo "slot=$(slot) loose=$(loose)")"
+c remove; sleep 3
+clr; lose; c start:org.lineageos.jelly; sleep 2; lose; sleep 12
+check "lost launch not retried twice" "$(L | grep -q 'lost again, not retrying' && [ "$(slot)" = 0 ] && [ "$(loose)" = 0 ] && echo ok || echo "slot=$(slot) loose=$(loose)")"
+c start:org.lineageos.jelly; waitfor 10 '[ "$(slot)" = 1 ]'
+check "start after a lost launch" "$([ "$(slot)" = 1 ] && [ "$(loose)" = 0 ] && echo ok || echo "slot=$(slot) loose=$(loose)")"
+c remove; sleep 3
+clr; lose; c start:org.lineageos.jelly; sleep 2; c remove; sleep 8
+check "lost launch not retried after remove" "$(! L | grep -q 'starting it again' && [ "$(slot)" = 0 ] && [ "$(loose)" = 0 ] && echo ok || echo "slot=$(slot) loose=$(loose)")"
+clr; lose; c start:org.lineageos.jelly; sleep 2; c start:org.lineageos.etar; sleep 10
+check "newer start wins over a lost launch" "$(! L | grep -q 'starting it again' && std | grep multi-window | grep -q etar && [ "$(slot)" = 1 ] && [ "$(loose)" = 0 ] && echo ok || echo "slot=$(slot) loose=$(loose)")"
+c remove; sleep 3
+c refill:on; c start:org.lineageos.jelly; sleep 5
+
 # 11 start + immediate release (x5), then resume re-creates
 for i in 1 2 3 4 5; do
     adb shell am force-stop org.lineageos.jelly

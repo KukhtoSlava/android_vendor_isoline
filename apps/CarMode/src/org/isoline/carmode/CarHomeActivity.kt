@@ -125,8 +125,11 @@ class CarHomeActivity : Activity() {
     private var slotTaskId = -1
         set(value) {
             field = value
+            if (value == -1) slotTaskPackage = null
             CarSlot.update(this, value)
         }
+    // Package of the slot's task (from onTaskCreated).
+    private var slotTaskPackage: String? = null
     private var lastBounds = Rect()
 
     private var expanded = false
@@ -203,7 +206,11 @@ class CarHomeActivity : Activity() {
 
         override fun onTaskCreated(id: Int, name: ComponentName) = cb {
             slotTaskId = id
+            slotTaskPackage = name.packageName
             slotRetries = 0
+            // Another navigator chosen while this one was still launching (its package was
+            // not known yet, so the change could not be acted on): replace it now.
+            if (resumed) switchNavigator()
             log("cb onTaskCreated $id ${name.flattenToShortString()}")
         }
 
@@ -268,7 +275,9 @@ class CarHomeActivity : Activity() {
         ViewTreeObserver.OnComputeInternalInsetsListener { info ->
             info.setTouchableInsets(ViewTreeObserver.InternalInsetsInfo.TOUCHABLE_INSETS_REGION)
             info.touchableRegion.set(Rect(0, 0, root.width, root.height))
-            if (expanded) {
+            // While the curtain covers the screen it takes every touch, the slot's too: the
+            // map under it must not get taps the user cannot see where they land.
+            if (expanded && curtain.visibility != View.VISIBLE) {
                 val r = Rect()
                 slot.getBoundsInWindow(r)
                 info.touchableRegion.op(r, Region.Op.DIFFERENCE)
@@ -314,6 +323,12 @@ class CarHomeActivity : Activity() {
             )
         }
         bindHost()
+        // A navigator chosen in the settings while the car screen is on screen (from its
+        // apps list, a split, a dialog) goes into the slot right away; otherwise on resume.
+        // A start of ours chooses its navigator too (lastStart): not a change to act on.
+        navigatorListener = NavAppResolver.listen(this) {
+            if (resumed && NavAppResolver.current(this) != lastStart) switchNavigator()
+        }
         // The carousel's "all apps" tile, if this instance was created for it (otherwise
         // it arrives in onNewIntent): open once on screen.
         if (intent?.getBooleanExtra(EXTRA_OPEN_APPS, false) == true) openSheetOnResume = true
@@ -328,7 +343,7 @@ class CarHomeActivity : Activity() {
         curtainAnimator?.cancel()
         curtain.translationY = 0f
         curtain.alpha = 1f
-        curtain.visibility = View.VISIBLE
+        showCurtain(true)
         curtainPending = true
     }
 
@@ -358,6 +373,10 @@ class CarHomeActivity : Activity() {
         // The navigator's task can be gone while we were away (swiped away in recents,
         // killed): put it back. If it runs outside, the server adopts its task.
         if (autoStarted) refillSlot("slot empty on resume")
+        // Another navigator was chosen in the settings meanwhile: the car screen is not
+        // recreated on entering car mode any more (step 21), so the slot would keep the old
+        // one. Replace it (SystemUI removes the old task and starts the new one).
+        if (autoStarted) switchNavigator()
     }
 
     override fun onPause() {
@@ -377,7 +396,7 @@ class CarHomeActivity : Activity() {
         super.onStop()
         curtainPending = false
         curtainAnimator?.cancel()
-        curtain.visibility = View.GONE
+        showCurtain(false)
     }
 
     override fun onDestroy() {
@@ -391,6 +410,7 @@ class CarHomeActivity : Activity() {
         // Callbacks still on their way belong to a dead instance: dropped (see Callbacks).
         clientGen++
         CarSlot.clear(this)
+        navigatorListener?.let { NavAppResolver.unlisten(this, it) }
         if (debugCommands) unregisterReceiver(commandReceiver)
         root.viewTreeObserver.removeOnComputeInternalInsetsListener(insetsListener)
         if (isFinishing) remote { it.release() }
@@ -452,7 +472,26 @@ class CarHomeActivity : Activity() {
     // ---- UI ----
 
     private fun buildUi() {
-        root = FrameLayout(this).apply { setBackgroundColor(getColor(R.color.car_background)) }
+        // While the curtain is up (entering, collapsing) the whole screen takes no touches:
+        // intercepted here, not by the curtain view, which moves away while it lifts and
+        // would let the revealed band through (step 21).
+        root = object : FrameLayout(this) {
+            private fun curtainUp() = ::curtain.isInitialized && curtain.visibility == View.VISIBLE
+
+            override fun onInterceptTouchEvent(ev: MotionEvent) =
+                curtainUp() || super.onInterceptTouchEvent(ev)
+
+            @android.annotation.SuppressLint("ClickableViewAccessibility")
+            override fun onTouchEvent(event: MotionEvent) =
+                curtainUp() || super.onTouchEvent(event)
+
+            // Mouse or stylus hover and scrolling do not reach what the curtain hides either.
+            override fun onInterceptHoverEvent(event: MotionEvent) =
+                curtainUp() || super.onInterceptHoverEvent(event)
+
+            override fun dispatchGenericMotionEvent(event: MotionEvent) =
+                curtainUp() || super.dispatchGenericMotionEvent(event)
+        }.apply { setBackgroundColor(getColor(R.color.car_background)) }
 
         surfaceView = SurfaceView(this)
         surfaceView.holder.addCallback(
@@ -516,8 +555,8 @@ class CarHomeActivity : Activity() {
             },
             FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT),
         )
-        // Last: over everything. Takes no touches (not clickable); the window's own
-        // touchable region is unchanged.
+        // Last: over everything. While visible the root swallows touches (nothing under it
+        // can be seen), and the window keeps the slot's area while it is up (insetsListener).
         curtain = View(this).apply {
             setBackgroundColor(Color.BLACK)
             visibility = View.GONE
@@ -634,9 +673,29 @@ class CarHomeActivity : Activity() {
             remote {
                 it.fadeForResize(
                     slotBoundsFor(toExpanded),
-                    getColor(R.color.car_background),
+                    // Collapsing goes through the dark (the curtain below): the map too.
+                    if (toExpanded) getColor(R.color.car_background) else Color.BLACK,
                     FADE_IN_MS.toInt(),
                 )
+            }
+        }
+        if (toExpanded && !curtainPending) {
+            // A collapse's curtain still lifting: the expand is not run under it.
+            curtainAnimator?.cancel()
+            showCurtain(false)
+        }
+        if (!toExpanded) {
+            // Collapsing (step 21, the user's choice): the whole screen goes dark, the map
+            // is resized and the panel laid out unseen, then the curtain lifts as on
+            // entering the car screen — no white flash, no blank screen.
+            curtainAnimator?.cancel()
+            curtain.translationY = 0f
+            curtain.alpha = 0f
+            showCurtain(true)
+            curtainAnimator = ObjectAnimator.ofFloat(curtain, View.ALPHA, 0f, 1f).apply {
+                duration = FADE_IN_MS
+                interpolator = AccelerateInterpolator()
+                start()
             }
         }
         // The panel goes out with the map when expanding and comes back with it when
@@ -660,14 +719,9 @@ class CarHomeActivity : Activity() {
             if (toExpanded) {
                 panel.alpha = 1f
             } else {
-                // The panel appears together with the map (SystemUI fades it in).
-                panel.alpha = 0f
-                panel.animate()
-                    .alpha(1f)
-                    .setStartDelay(FADE_INCOMING_DELAY_MS)
-                    .setDuration(FADE_OUT_MS)
-                    .setInterpolator(DecelerateInterpolator())
-                    .start()
+                // Under the curtain: the panel is there when it lifts, with the map resized.
+                panel.alpha = 1f
+                liftCurtain(COLLAPSE_HOLD_MS)
             }
             // Last: this may start the next (pending) transition.
             finishAnimation()
@@ -684,6 +738,12 @@ class CarHomeActivity : Activity() {
         animToken++
         panel.animate().cancel()
         panel.alpha = 1f
+        // A collapse's curtain does not stay over the screen (the entering curtain, set in
+        // onStart, lifts on resume).
+        if (!curtainPending) {
+            curtainAnimator?.cancel()
+            showCurtain(false)
+        }
         animating = false
         pendingExpanded = null
         if (expanded != value) log((if (value) "EXPAND" else "COLLAPSE") + " (no animation)")
@@ -805,7 +865,24 @@ class CarHomeActivity : Activity() {
     private var curtainPending = false
 
     /** The curtain slides up off the screen and fades, like the shade being pushed away. */
-    private fun liftCurtain() {
+    /**
+     * The curtain up or gone. While it is up, everything under it is hidden from
+     * accessibility services too (TalkBack cannot reach or click what cannot be seen);
+     * touches, hover and scrolling are taken by the root (buildUi). A gesture the embedded
+     * navigator already has (a finger down on the expanded map before a collapse) stays
+     * the navigator's: its touch stream cannot be taken over by an app.
+     */
+    private fun showCurtain(up: Boolean) {
+        curtain.visibility = if (up) View.VISIBLE else View.GONE
+        val access = if (up) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        for (i in 0 until root.childCount) {
+            val child = root.getChildAt(i)
+            if (child !== curtain) child.importantForAccessibility = access
+        }
+    }
+
+    private fun liftCurtain(delay: Long = CURTAIN_DELAY_MS) {
         curtainAnimator?.cancel()
         val height = root.height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
         curtainAnimator = AnimatorSet().apply {
@@ -814,7 +891,7 @@ class CarHomeActivity : Activity() {
                     curtain, View.TRANSLATION_Y, 0f, -height.toFloat()),
                 ObjectAnimator.ofFloat(curtain, View.ALPHA, 1f, 0.4f),
             )
-            startDelay = CURTAIN_DELAY_MS
+            startDelay = delay
             duration = CURTAIN_MS
             interpolator = PathInterpolator(0.3f, 0f, 0.1f, 1f)
             addListener(object : AnimatorListenerAdapter() {
@@ -825,7 +902,7 @@ class CarHomeActivity : Activity() {
                 }
 
                 override fun onAnimationEnd(animation: Animator) {
-                    if (!cancelled) curtain.visibility = View.GONE
+                    if (!cancelled) showCurtain(false)
                 }
             })
             start()
@@ -884,6 +961,17 @@ class CarHomeActivity : Activity() {
         }
     }
 
+    // See onCreate; kept here: SharedPreferences holds its listeners weakly.
+    private var navigatorListener: android.content.SharedPreferences.OnSharedPreferenceChangeListener? = null
+
+    private fun switchNavigator() {
+        val chosen = NavAppResolver.current(this) ?: return
+        val inSlot = slotTaskPackage ?: return
+        if (!refillEnabled || inSlot == chosen || host == null || !sessionLive) return
+        log("navigator changed: $inSlot -> $chosen")
+        start(chosen)
+    }
+
     private fun refillSlot(why: String) {
         if (!refillEnabled || slotTaskId != -1 || host == null || !sessionLive) return
         val nav = NavAppResolver.current(this) ?: return log("$why: no navigator")
@@ -901,7 +989,8 @@ class CarHomeActivity : Activity() {
     // in SystemUI removes the task that appears, and a single-task navigator (Magic Earth)
     // puts the new session's launch into that same task. SystemUI starts afresh on the
     // next start, so the slot is checked once the start should have landed and filled
-    // again, at most twice in a row (a navigator that keeps failing is left alone).
+    // again, at most twice in a row (a navigator that keeps failing is left alone). SystemUI
+    // retries a lost launch itself (CarMapService.watchLaunch); this is the fallback.
     private var slotCheckToken = 0
     private var slotRetries = 0
 
@@ -1027,18 +1116,19 @@ class CarHomeActivity : Activity() {
         // in, then lifted.
         const val CURTAIN_DELAY_MS = 80L
         const val CURTAIN_MS = 450L
+        // Collapse: the curtain stays dark this long after the layout changed, while the
+        // navigator is resized (SystemUI reveals the map about 160 ms after the resize).
+        const val COLLAPSE_HOLD_MS = 120L
         const val SYSTEMUI_PACKAGE = "com.android.systemui"
         const val GAP_DP = 8
         // A start is not repeated while its onTaskCreated may still be on its way.
         const val REFILL_DEDUP_MS = 5000L
         // After an automatic start: checked for a task this long after (longer than the
-        // dedup above, so the retry is not swallowed by it), retried at most this often.
-        const val SLOT_CHECK_MS = 6000L
+        // dedup above, so the retry is not swallowed by it, and than SystemUI's own retry of
+        // a lost launch after its 5 s adoption window), retried at most this often.
+        const val SLOT_CHECK_MS = 10000L
         const val SLOT_RETRIES = 2
         const val CREATE_RETRY_MS = 500L
         const val FADE_IN_MS = 150L
-        const val FADE_OUT_MS = 250L
-        // Roughly when SystemUI starts revealing the resized map.
-        const val FADE_INCOMING_DELAY_MS = 120L
     }
 }
