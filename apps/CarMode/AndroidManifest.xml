@@ -123,7 +123,10 @@
             </intent-filter>
         </activity>
 
-        <!-- The car mode tile: the user adds it in the shade editor. -->
+        <!-- The car mode tile: the user adds it in the shade editor. Not an active tile (step
+             22): SystemUI asks it for its state whenever the shade shows it; an active tile is
+             only refreshed on request, and a dropped request left it showing car mode after
+             car mode ended (the system's "driving app" notification). -->
         <service
             android:name=".CarModeTileService"
             android:exported="true"
@@ -133,9 +136,6 @@
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
-            <meta-data
-                android:name="android.service.quicksettings.ACTIVE_TILE"
-                android:value="true" />
             <meta-data
                 android:name="android.service.quicksettings.TOGGLEABLE_TILE"
                 android:value="true" />

@@ -24,13 +24,23 @@ import android.service.quicksettings.TileService
 /**
  * The car mode tile (step 15). Not in the shade by default: the user adds and places it in
  * the shade editor. Tap turns car mode on or off; a long press opens the settings
- * (SettingsActivity handles ACTION_QS_TILE_PREFERENCES). Active tile: its state is pushed by
- * CarModeReceiver whenever car mode changes, not polled.
+ * (SettingsActivity handles ACTION_QS_TILE_PREFERENCES). Not an active tile: it reads car
+ * mode whenever the shade shows it, and CarModeReceiver updates it while it is shown.
  */
 class CarModeTileService : TileService() {
     override fun onStartListening() {
+        live = this
         CarModeController.reconcile(this)
         update()
+    }
+
+    override fun onStopListening() {
+        if (live === this) live = null
+    }
+
+    override fun onDestroy() {
+        if (live === this) live = null
+        super.onDestroy()
     }
 
     override fun onTileAdded() = update()
@@ -56,9 +66,23 @@ class CarModeTileService : TileService() {
         )
     }
 
+    // Main thread.
     private fun update() {
         val tile = qsTile ?: return
         tile.state = if (CarModeController.isActive(this)) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.updateTile()
+    }
+
+    companion object {
+        // The listening instance (main thread), if any.
+        private var live: CarModeTileService? = null
+
+        /**
+         * Car mode changed (CarModeReceiver, main thread). The tile reads the state each time
+         * the shade shows it (not an active tile); a shade open right now gets it directly.
+         */
+        fun refresh() {
+            live?.update()
+        }
     }
 }

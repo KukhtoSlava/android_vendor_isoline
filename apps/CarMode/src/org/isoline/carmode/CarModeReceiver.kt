@@ -20,8 +20,6 @@ import android.app.UiModeManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.ComponentName
-import android.service.quicksettings.TileService
 import android.util.Log
 
 /**
@@ -48,8 +46,7 @@ class CarModeReceiver : BroadcastReceiver() {
         }
         val result = goAsync()
         CarModeController.reconcileWhen(context, wantActive) {
-            TileService.requestListeningState(
-                context, ComponentName(context, CarModeTileService::class.java))
+            CarModeTileService.refresh()
             result.finish()
         }
     }
