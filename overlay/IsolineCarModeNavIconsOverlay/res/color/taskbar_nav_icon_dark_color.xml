@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Car mode (step 20): the buttons' color over the taskbar's own background in the light
+     theme (NavbarButtonsViewController reads it only then): the light theme's primary. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@android:color/system_primary_light"/>
+</selector>

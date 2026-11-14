@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- The launcher icon's foreground: a steering wheel (rim, hub, three spokes) inside the
+     66 dp safe zone of the 108 dp adaptive icon, with a soft shadow under the rim. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Shadow: the rim, offset down. -->
+    <path
+        android:pathData="M54,56.5m-22,0a22,22 0,1 1,44 0a22,22 0,1 1,-44 0"
+        android:strokeColor="#33000000"
+        android:strokeWidth="6.5" />
+    <!-- Rim. -->
+    <path
+        android:pathData="M54,54m-22,0a22,22 0,1 1,44 0a22,22 0,1 1,-44 0"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="6.5" />
+    <!-- Spokes: left, right, down. -->
+    <path
+        android:pathData="M33,51.5 L46,54.5 M75,51.5 L62,54.5 M54,62 L54,75"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="5.5" />
+    <!-- Hub. -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,54m-8.5,0a8.5,8.5 0,1 1,17 0a8.5,8.5 0,1 1,-17 0" />
+</vector>

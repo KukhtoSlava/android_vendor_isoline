@@ -163,6 +163,7 @@ class AppCatalog(context: Context) {
 
     private companion object {
         const val TAG = "CarMode"
-        const val ICON_DP = 56
+        // The icon size in the all-apps screen (AppsSheet).
+        const val ICON_DP = 72
     }
 }

@@ -19,39 +19,34 @@ package org.isoline.carmode.apps
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -61,119 +56,75 @@ import kotlin.math.roundToInt
 import org.isoline.carmode.R
 
 /**
- * The all-apps sheet of the car screen (step 19, plan section 3): over the map and the
- * media card, the background dimmed by 20 %. In landscape it comes up from the bottom, in
- * portrait from the right. [progress] (0 closed, 1 open) is driven by the car screen: the
- * swipe on the collapsed map, the tongue, the carousel's tile. Dragging the handle back
- * moves it ([onDrag]: progress delta); [onDragEnd] settles it; a tap on the dimmed
- * background closes it. Nothing is composed while it is closed, so touches go through.
+ * The all-apps screen of the car screen (step 19, full screen since step 20): over the map
+ * and the media card, a title and the apps grid. Opened from the recents carousel's "all
+ * apps" tile only; Back and Home close it (no close button, the user's choice).
+ * [progress] (0 closed, 1 open) is animated by the car screen: the screen fades in and
+ * rises from slightly below. Nothing is composed while it is closed, so touches go through.
  */
 @Composable
 fun AppsSheet(
     progress: Float,
-    fromBottom: Boolean,
     apps: List<AppEntry>,
     onLaunch: (AppEntry) -> Unit,
-    onDrag: (Float) -> Unit,
-    onDragEnd: (velocity: Float) -> Unit,
-    onClose: () -> Unit,
 ) {
     if (progress <= 0f) return
     val surface = colorResource(R.color.car_surface)
     val onSurface = colorResource(R.color.car_on_surface)
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val density = LocalDensity.current
-        val extentPx = with(density) { (if (fromBottom) maxHeight else maxWidth).toPx() }
-        // The dimmed background: a tap closes the sheet.
-        Box(
-            Modifier.fillMaxSize()
-                .background(Color.Black.copy(alpha = DIM * progress))
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onClose,
-                )
-        )
-        val shift = ((1f - progress) * extentPx).roundToInt()
-        val shape =
-            if (fromBottom) RoundedCornerShape(topStart = CORNER, topEnd = CORNER)
-            else RoundedCornerShape(topStart = CORNER, bottomStart = CORNER)
-        val drag = rememberDraggableState { delta ->
-            // Towards the closed side is negative progress.
-            onDrag(if (fromBottom) -delta / extentPx else -delta / extentPx)
-        }
-        val handle =
-            Modifier.draggable(
-                drag,
-                if (fromBottom) Orientation.Vertical else Orientation.Horizontal,
-                onDragStopped = { velocity -> onDragEnd(-velocity / extentPx) },
+    // Stationary and full screen while the content moves: no touch reaches the car screen
+    // below while the screen is up or on its way, not even the strip the rising content
+    // has not covered yet.
+    BoxWithConstraints(
+        Modifier.fillMaxSize()
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = {},
             )
-        Box(
-            (if (fromBottom) {
-                Modifier.fillMaxWidth().fillMaxHeight(SHEET_FRACTION)
-                    .align(Alignment.BottomCenter)
-                    .offset { IntOffset(0, shift) }
-            } else {
-                Modifier.fillMaxHeight().fillMaxWidth(SHEET_FRACTION)
-                    .align(Alignment.CenterEnd)
-                    .offset { IntOffset(shift, 0) }
-            })
-                .clip(shape)
+    ) {
+        val rise = with(LocalDensity.current) { (maxHeight * RISE).toPx() }
+        Column(
+            Modifier.fillMaxSize()
+                .offset { IntOffset(0, ((1f - progress) * rise).roundToInt()) }
+                .alpha(progress)
                 .background(surface)
-                // Taps on the sheet itself do not reach the dimmed background.
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = {},
-                )
         ) {
-            if (fromBottom) {
-                Column(Modifier.fillMaxSize()) {
-                    Box(Modifier.fillMaxWidth().height(32.dp).then(handle), Alignment.Center) {
-                        Handle(onSurface, horizontal = true)
-                    }
-                    Grid(apps, onSurface, onLaunch)
-                }
-            } else {
-                Row(Modifier.fillMaxSize()) {
-                    Box(Modifier.fillMaxHeight().width(32.dp).then(handle), Alignment.Center) {
-                        Handle(onSurface, horizontal = false)
-                    }
-                    Grid(apps, onSurface, onLaunch)
-                }
-            }
+            Text(
+                stringResource(R.string.apps_all),
+                color = onSurface,
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 24.dp, bottom = 8.dp),
+            )
+            Grid(apps, onSurface, onLaunch)
         }
     }
-}
-
-@Composable
-private fun Handle(color: Color, horizontal: Boolean) {
-    Box(
-        Modifier.size(if (horizontal) 40.dp else 4.dp, if (horizontal) 4.dp else 40.dp)
-            .clip(CircleShape)
-            .background(color.copy(alpha = 0.4f))
-    )
 }
 
 @Composable
 private fun Grid(apps: List<AppEntry>, onSurface: Color, onLaunch: (AppEntry) -> Unit) {
     if (apps.isEmpty()) {
         Box(Modifier.fillMaxSize(), Alignment.Center) {
-            Text(stringResource(R.string.apps_loading), color = onSurface.copy(alpha = 0.6f))
+            Text(
+                stringResource(R.string.apps_loading),
+                color = onSurface.copy(alpha = 0.6f),
+                fontSize = 20.sp,
+            )
         }
         return
     }
     LazyVerticalGrid(
         columns = GridCells.Adaptive(CELL),
-        modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(apps, key = { "${it.component.flattenToShortString()}/${it.user.hashCode()}" }) {
             app ->
             Column(
-                Modifier.clip(RoundedCornerShape(16.dp))
+                Modifier.clip(RoundedCornerShape(20.dp))
                     .clickable { onLaunch(app) }
-                    .padding(vertical = 10.dp, horizontal = 4.dp),
+                    .padding(vertical = 14.dp, horizontal = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Image(
@@ -184,48 +135,19 @@ private fun Grid(apps: List<AppEntry>, onSurface: Color, onLaunch: (AppEntry) ->
                 Text(
                     app.label,
                     color = onSurface,
-                    fontSize = 13.sp,
+                    fontSize = 16.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 )
             }
         }
     }
 }
 
-/**
- * The tongue at the collapsed map's edge: a hint for the swipe. Only drawn: it takes no
- * touches, so a drag starting on it pulls the sheet like anywhere on the map; the car
- * screen turns a tap on its area (at least 48 dp) into opening the sheet.
- */
-@Composable
-fun Tongue(horizontal: Boolean) {
-    val color = colorResource(R.color.car_on_surface)
-    // The visible pill is 64x16 dp (plan); the area around it is the touch target.
-    Box(
-        Modifier.size(if (horizontal) 96.dp else 48.dp, if (horizontal) 48.dp else 96.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            Modifier.size(if (horizontal) 64.dp else 16.dp, if (horizontal) 16.dp else 64.dp)
-                .clip(CircleShape)
-                .background(color.copy(alpha = 0.35f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(
-                Modifier.size(if (horizontal) 28.dp else 4.dp, if (horizontal) 4.dp else 28.dp)
-                    .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.9f))
-            )
-        }
-    }
-}
-
-// Plan, section 3: the background dimmed by 20 %.
-private const val DIM = 0.2f
-private const val SHEET_FRACTION = 0.92f
-private val CORNER = 28.dp
-private val CELL = 96.dp
-private val ICON = 56.dp
+// Opening: the screen rises by this share of its height while it fades in.
+private const val RISE = 0.06f
+private val CELL = 128.dp
+// AppCatalog renders the icons at this size (ICON_DP).
+private val ICON = 72.dp

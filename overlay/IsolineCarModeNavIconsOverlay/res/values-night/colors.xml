@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Car mode (step 20), dark theme: see values/colors.xml. -->
+<resources>
+    <color name="taskbar_nav_icon_light_color_on_home">@android:color/system_primary_dark</color>
+    <color name="taskbar_nav_icon_dark_color_on_home">@android:color/system_inverse_primary_dark</color>
+</resources>

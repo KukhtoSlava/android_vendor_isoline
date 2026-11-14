@@ -17,6 +17,10 @@
 package org.isoline.carmode
 
 import android.app.Activity
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.AnimatorSet
+import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.content.BroadcastReceiver
 import android.content.ComponentName
@@ -26,6 +30,7 @@ import android.content.IntentFilter
 import android.content.ServiceConnection
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
+import android.graphics.Color
 import android.graphics.Rect
 import android.graphics.Region
 import android.os.Build
@@ -38,28 +43,22 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
-import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
-import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.ViewTreeObserver
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
-import android.widget.Button
+import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
-import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import org.isoline.carmode.apps.AppCatalog
 import org.isoline.carmode.apps.AppEntry
 import org.isoline.carmode.apps.AppsSheet
 import org.isoline.carmode.apps.SheetBackCatcher
-import org.isoline.carmode.apps.Tongue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
@@ -67,6 +66,7 @@ import org.isoline.carmode.media.ComposeHost
 import org.isoline.carmode.media.MediaCard
 import org.isoline.carmode.media.MediaRepository
 import kotlin.math.abs
+import kotlin.math.hypot
 
 /**
  * The car screen: a map slot (2/3 of the screen, all of it when expanded) and a side panel
@@ -91,20 +91,18 @@ class CarHomeActivity : Activity() {
     private lateinit var slot: FrameLayout
     private lateinit var surfaceView: SurfaceView
     private lateinit var catcher: View
-    private lateinit var collapseButton: Button
     private lateinit var panel: FrameLayout
+    // Entering the car screen (step 20): a dark curtain over everything that lifts like the
+    // shade, so the screen comes out of the dark instead of popping in.
+    private lateinit var curtain: View
     // Media card (step 18): the session it shows, and the card's lifecycle.
     private val media by lazy { MediaRepository(this) }
     private val composeHost = ComposeHost()
-    // All-apps sheet (step 19): 0 closed .. 1 open, driven by the swipe on the collapsed
-    // map, the tongue, the carousel's tile; the catalog behind it.
+    // All-apps screen (step 19, full screen since step 20): 0 closed .. 1 open, opened by
+    // the recents carousel's tile; the catalog behind it.
     private val catalog by lazy { AppCatalog(this) }
     private val sheetProgress = mutableFloatStateOf(0f)
-    // Whether the sheet comes from the bottom (landscape) or the right (portrait).
-    private val sheetFromBottom = mutableStateOf(true)
     private var sheetAnimator: ValueAnimator? = null
-    private var velocity: VelocityTracker? = null
-    private lateinit var tongue: ComposeView
     private val sheetOpen: Boolean
         get() = sheetProgress.floatValue > 0f
     // Back while the sheet is up (see SheetBackCatcher).
@@ -205,6 +203,7 @@ class CarHomeActivity : Activity() {
 
         override fun onTaskCreated(id: Int, name: ComponentName) = cb {
             slotTaskId = id
+            slotRetries = 0
             log("cb onTaskCreated $id ${name.flattenToShortString()}")
         }
 
@@ -262,7 +261,8 @@ class CarHomeActivity : Activity() {
      * Touchable region of this window. The SurfaceView's area of the window would take every
      * touch, and the embedded task (its layers sit inside the SurfaceView, below this
      * window) would get none. Collapsed: the whole window is ours (the map only shows; tap =
-     * expand). Expanded: the slot is cut out, except the collapse button.
+     * expand). Expanded: the slot is cut out (Back on the navigator's root and Home
+     * collapse it).
      */
     private val insetsListener =
         ViewTreeObserver.OnComputeInternalInsetsListener { info ->
@@ -272,10 +272,6 @@ class CarHomeActivity : Activity() {
                 val r = Rect()
                 slot.getBoundsInWindow(r)
                 info.touchableRegion.op(r, Region.Op.DIFFERENCE)
-                if (collapseButton.visibility == View.VISIBLE) {
-                    collapseButton.getBoundsInWindow(r)
-                    info.touchableRegion.op(r, Region.Op.UNION)
-                }
             }
         }
 
@@ -324,9 +320,25 @@ class CarHomeActivity : Activity() {
         log("onCreate")
     }
 
+    override fun onStart() {
+        super.onStart()
+        // Coming on screen (car mode entered, Home from another app): the curtain covers it
+        // from the first frame and lifts once it is resumed. Not after a translucent screen
+        // on top (the recents carousel): the car screen stayed visible, onStart not called.
+        curtainAnimator?.cancel()
+        curtain.translationY = 0f
+        curtain.alpha = 1f
+        curtain.visibility = View.VISIBLE
+        curtainPending = true
+    }
+
     override fun onResume() {
         super.onResume()
         log("onResume")
+        if (curtainPending) {
+            curtainPending = false
+            liftCurtain()
+        }
         resumed = true
         composeHost.resume()
         // Shown again by the system meanwhile (shade, another app on top): hide it.
@@ -361,11 +373,19 @@ class CarHomeActivity : Activity() {
         log("onPause")
     }
 
+    override fun onStop() {
+        super.onStop()
+        curtainPending = false
+        curtainAnimator?.cancel()
+        curtain.visibility = View.GONE
+    }
+
     override fun onDestroy() {
         log("onDestroy finishing=$isFinishing")
         media.stop()
         catalog.destroy()
         sheetAnimator?.cancel()
+        curtainAnimator?.cancel()
         sheetBack.hide()
         composeHost.destroy()
         // Callbacks still on their way belong to a dead instance: dropped (see Callbacks).
@@ -456,28 +476,12 @@ class CarHomeActivity : Activity() {
             }
         )
         catcher = View(this).apply { setOnTouchListener(::onSlotTouch) }
-        collapseButton =
-            Button(this).apply {
-                text = getString(R.string.collapse)
-                visibility = View.GONE
-                setOnClickListener { setExpanded(false) }
-            }
         slot =
             FrameLayout(this).apply {
                 addView(surfaceView, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
                 addView(catcher, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-                // The tongue at the collapsed map's edge (step 19): above the touch catcher.
-                tongue = ComposeView(context).apply {
-                    setContent { Tongue(horizontal = sheetFromBottom.value) }
-                }
-                addView(tongue, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
-                addView(
-                    collapseButton,
-                    FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.TOP or Gravity.END),
-                )
                 addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> reportBounds("layout") }
             }
-        // Placeholder for the media card (later step).
         // The media card (step 18), Compose in a plain FrameLayout.
         val card = ComposeView(this).apply {
             setContent {
@@ -498,24 +502,27 @@ class CarHomeActivity : Activity() {
             }
         root.addView(slot)
         root.addView(panel)
-        // The all-apps sheet over the map and the media card (step 19).
+        // The all-apps screen over the map and the media card (step 19).
         root.addView(
             ComposeView(this).apply {
                 setContent {
                     val apps by catalog.apps.collectAsState()
                     AppsSheet(
                         progress = sheetProgress.floatValue,
-                        fromBottom = sheetFromBottom.value,
                         apps = apps,
                         onLaunch = ::launchFromSheet,
-                        onDrag = { delta -> setSheet(sheetProgress.floatValue + delta) },
-                        onDragEnd = ::settleSheet,
-                        onClose = ::closeSheet,
                     )
                 }
             },
             FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT),
         )
+        // Last: over everything. Takes no touches (not clickable); the window's own
+        // touchable region is unchanged.
+        curtain = View(this).apply {
+            setBackgroundColor(Color.BLACK)
+            visibility = View.GONE
+        }
+        root.addView(curtain, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         root.viewTreeObserver.addOnComputeInternalInsetsListener(insetsListener)
         // Recompute the split whenever the content area changes: rotation, and system bar
         // insets alone (car mode switches the navigation bar to buttons: same window, other
@@ -533,14 +540,6 @@ class CarHomeActivity : Activity() {
         root.setOnApplyWindowInsetsListener { v, insets ->
             val bars = insets.getInsets(WindowInsets.Type.navigationBars())
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-            // The map may run under the camera cutout, the collapse button may not: in
-            // reverse landscape the cutout sits in the corner the button is anchored to.
-            val cutout = insets.getInsets(WindowInsets.Type.displayCutout())
-            (collapseButton.layoutParams as FrameLayout.LayoutParams).apply {
-                topMargin = cutout.top
-                marginEnd = maxOf(cutout.left, cutout.right)
-            }
-            collapseButton.requestLayout()
             insets
         }
         root.post { applyLayout() }
@@ -581,15 +580,7 @@ class CarHomeActivity : Activity() {
             }
         }
         panel.visibility = if (panelShown) View.VISIBLE else View.GONE
-        collapseButton.visibility = if (expanded && !animating) View.VISIBLE else View.GONE
         catcher.visibility = if (!expanded && !animating) View.VISIBLE else View.GONE
-        // The tongue: bottom centre of the map in landscape, its right edge in portrait.
-        sheetFromBottom.value = land
-        tongue.visibility = catcher.visibility
-        tongue.layoutParams = FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
-            gravity = if (land) Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-            else Gravity.END or Gravity.CENTER_VERTICAL
-        }
         // The map expanded or on its way: no sheet over it.
         if (expanded || animating) closeSheetNow()
         slot.layoutParams = slotLp
@@ -648,32 +639,36 @@ class CarHomeActivity : Activity() {
                 )
             }
         }
-        val outgoing = if (toExpanded) panel else collapseButton
-        val incoming = if (toExpanded) collapseButton else panel
-        outgoing.animate().cancel()
-        outgoing.animate()
-            .alpha(0f)
-            .setStartDelay(0)
-            .setDuration(FADE_IN_MS)
-            .setInterpolator(AccelerateInterpolator())
-            .start()
+        // The panel goes out with the map when expanding and comes back with it when
+        // collapsing; the expanded map has no elements of its own.
+        if (toExpanded) {
+            panel.animate().cancel()
+            panel.animate()
+                .alpha(0f)
+                .setStartDelay(0)
+                .setDuration(FADE_IN_MS)
+                .setInterpolator(AccelerateInterpolator())
+                .start()
+        }
         // The state machine runs on its own timer, not on view animator end actions: a later
         // animate() on the same view cancels the running animation and its end action.
         root.postDelayed({
             if (token != animToken) return@postDelayed
             expanded = toExpanded
             panelShown = !toExpanded
-            outgoing.animate().cancel()
-            outgoing.alpha = 1f
-            // The incoming elements appear together with the map (SystemUI fades it in).
-            incoming.animate().cancel()
-            incoming.alpha = 0f
-            incoming.animate()
-                .alpha(1f)
-                .setStartDelay(FADE_INCOMING_DELAY_MS)
-                .setDuration(FADE_OUT_MS)
-                .setInterpolator(DecelerateInterpolator())
-                .start()
+            panel.animate().cancel()
+            if (toExpanded) {
+                panel.alpha = 1f
+            } else {
+                // The panel appears together with the map (SystemUI fades it in).
+                panel.alpha = 0f
+                panel.animate()
+                    .alpha(1f)
+                    .setStartDelay(FADE_INCOMING_DELAY_MS)
+                    .setDuration(FADE_OUT_MS)
+                    .setInterpolator(DecelerateInterpolator())
+                    .start()
+            }
             // Last: this may start the next (pending) transition.
             finishAnimation()
         }, FADE_IN_MS)
@@ -688,9 +683,7 @@ class CarHomeActivity : Activity() {
         // Abandon any running transition: its delayed steps see a new token and do nothing.
         animToken++
         panel.animate().cancel()
-        collapseButton.animate().cancel()
         panel.alpha = 1f
-        collapseButton.alpha = 1f
         animating = false
         pendingExpanded = null
         if (expanded != value) log((if (value) "EXPAND" else "COLLAPSE") + " (no animation)")
@@ -708,76 +701,28 @@ class CarHomeActivity : Activity() {
         }
     }
 
-    // Collapsed map: tap = expand; a drag along the sheet axis is for the apps sheet (later
-    // step, logged for now).
     private var downX = 0f
     private var downY = 0f
-    private var dragging = false
 
     /**
-     * The collapsed map only shows (plan, S2/S11): a tap expands it; a drag along the axis
-     * (up in landscape, right to left in portrait) pulls the all-apps sheet, which follows
-     * the finger and settles open past 22 % or with a fling.
+     * The collapsed map only shows (plan, S2/S11): a tap expands it. A drag does nothing
+     * (the swipe to the apps sheet is gone since step 20: the carousel's tile opens it).
      */
     private fun onSlotTouch(v: View, e: MotionEvent): Boolean {
-        val slop = ViewConfiguration.get(this).scaledTouchSlop
-        val land = isLandscape()
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downX = e.rawX
                 downY = e.rawY
-                dragging = false
-                velocity?.recycle()
-                velocity = VelocityTracker.obtain().also { it.addMovement(e) }
-            }
-            MotionEvent.ACTION_MOVE -> {
-                velocity?.addMovement(e)
-                val along = if (land) downY - e.rawY else downX - e.rawX
-                val across = if (land) e.rawX - downX else e.rawY - downY
-                if (!dragging && along > slop && along > abs(across)) {
-                    dragging = true
-                    sheetAnimator?.cancel()
-                    log("slot: sheet drag")
-                }
-                if (dragging) setSheet(along / sheetExtent())
             }
             MotionEvent.ACTION_UP -> {
-                velocity?.addMovement(e)
-                if (dragging) {
-                    val vt = velocity
-                    vt?.computeCurrentVelocity(1000)
-                    // Towards open is positive: up in landscape, to the left in portrait.
-                    val px = if (land) -(vt?.yVelocity ?: 0f) else -(vt?.xVelocity ?: 0f)
-                    settleSheet(px / sheetExtent())
-                } else if (onTongue(e)) {
-                    openSheet()
-                } else {
-                    setExpanded(true)
-                }
-                velocity?.recycle()
-                velocity = null
-            }
-            MotionEvent.ACTION_CANCEL -> {
-                if (dragging) settleSheet(0f)
-                velocity?.recycle()
-                velocity = null
+                val slop = ViewConfiguration.get(this).scaledTouchSlop
+                if (hypot(e.rawX - downX, e.rawY - downY) <= slop) setExpanded(true)
             }
         }
         return true
     }
 
-    // ---- all-apps sheet (step 19) ----
-
-    // A tap on the tongue's area opens the sheet (the tongue itself takes no touches).
-    private fun onTongue(e: MotionEvent): Boolean {
-        if (tongue.visibility != View.VISIBLE) return false
-        val r = Rect()
-        return tongue.getGlobalVisibleRect(r) && r.contains(e.rawX.toInt(), e.rawY.toInt())
-    }
-
-    // The length of the sheet's travel: the content's height (landscape) or width.
-    private fun sheetExtent(): Float =
-        (if (isLandscape()) contentHeight() else contentWidth()).coerceAtLeast(1).toFloat()
+    // ---- all-apps screen (step 19) ----
 
     // Every way the sheet moves comes here: off screen it stays closed, so its key-focus
     // window never appears over another app.
@@ -787,16 +732,6 @@ class CarHomeActivity : Activity() {
         if (sheetOpen != wasOpen) {
             if (sheetOpen) sheetBack.show() else sheetBack.hide()
         }
-    }
-
-    /** Settles a dragged sheet; [velocity]: progress per second, positive towards open. */
-    private fun settleSheet(velocity: Float) {
-        val open = when {
-            velocity > SHEET_FLING -> true
-            velocity < -SHEET_FLING -> false
-            else -> sheetProgress.floatValue > SHEET_OPEN_AT
-        }
-        animateSheet(if (open) 1f else 0f)
     }
 
     private fun openSheet() {
@@ -863,6 +798,40 @@ class CarHomeActivity : Activity() {
         catalog.launch(app)
     }
 
+    // ---- entering (step 20) ----
+
+    private var curtainAnimator: Animator? = null
+    // Set in onStart: lift the curtain on the next resume.
+    private var curtainPending = false
+
+    /** The curtain slides up off the screen and fades, like the shade being pushed away. */
+    private fun liftCurtain() {
+        curtainAnimator?.cancel()
+        val height = root.height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
+        curtainAnimator = AnimatorSet().apply {
+            playTogether(
+                ObjectAnimator.ofFloat(
+                    curtain, View.TRANSLATION_Y, 0f, -height.toFloat()),
+                ObjectAnimator.ofFloat(curtain, View.ALPHA, 1f, 0.4f),
+            )
+            startDelay = CURTAIN_DELAY_MS
+            duration = CURTAIN_MS
+            interpolator = PathInterpolator(0.3f, 0f, 0.1f, 1f)
+            addListener(object : AnimatorListenerAdapter() {
+                private var cancelled = false
+
+                override fun onAnimationCancel(animation: Animator) {
+                    cancelled = true
+                }
+
+                override fun onAnimationEnd(animation: Animator) {
+                    if (!cancelled) curtain.visibility = View.GONE
+                }
+            })
+            start()
+        }
+    }
+
     private fun slotBounds(): Rect {
         val loc = IntArray(2)
         surfaceView.getLocationOnScreen(loc)
@@ -924,6 +893,26 @@ class CarHomeActivity : Activity() {
         lastRefill = now
         log("$why: $nav")
         start(nav)
+        checkSlotFilled()
+    }
+
+    // A start can get lost: when the car screen is recreated while the navigator is still
+    // launching (entering car mode: uiMode and orientation change), the retired session
+    // in SystemUI removes the task that appears, and a single-task navigator (Magic Earth)
+    // puts the new session's launch into that same task. SystemUI starts afresh on the
+    // next start, so the slot is checked once the start should have landed and filled
+    // again, at most twice in a row (a navigator that keeps failing is left alone).
+    private var slotCheckToken = 0
+    private var slotRetries = 0
+
+    private fun checkSlotFilled() {
+        val token = ++slotCheckToken
+        root.postDelayed({
+            if (token != slotCheckToken || !resumed || slotTaskId != -1) return@postDelayed
+            if (slotRetries >= SLOT_RETRIES) return@postDelayed log("slot still empty, giving up")
+            slotRetries++
+            refillSlot("slot still empty after start")
+        }, SLOT_CHECK_MS)
     }
 
     /**
@@ -945,6 +934,11 @@ class CarHomeActivity : Activity() {
     private fun command(cmd: String) {
         log("cmd $cmd")
         val arg = cmd.substringAfter(':', "")
+        // A command that starts, removes or drops the slot's task decides about the slot
+        // itself: no automatic re-fill check from an earlier start may follow it.
+        if (cmd.substringBefore(':') in setOf("start", "remove", "release", "unbind")) {
+            slotCheckToken++
+        }
         when (cmd.substringBefore(':')) {
             "start" -> start(arg)
             "expand" -> setExpanded(true)
@@ -1027,15 +1021,20 @@ class CarHomeActivity : Activity() {
         const val EXTRA_EXPAND = "org.isoline.carmode.EXPAND"
         // Opens the all-apps sheet (the recents carousel's tile).
         const val EXTRA_OPEN_APPS = "org.isoline.carmode.OPEN_APPS"
-        // Sheet: settles open past this share of its travel, or with a fling faster than
-        // this many travels per second (plan: 20-25 %); open/close takes up to this long.
-        const val SHEET_OPEN_AT = 0.22f
-        const val SHEET_FLING = 1.5f
+        // The all-apps screen opens and closes in this long.
         const val SHEET_ANIM_MS = 280L
+        // The entering curtain: held while the system's opening animation brings the window
+        // in, then lifted.
+        const val CURTAIN_DELAY_MS = 80L
+        const val CURTAIN_MS = 450L
         const val SYSTEMUI_PACKAGE = "com.android.systemui"
         const val GAP_DP = 8
         // A start is not repeated while its onTaskCreated may still be on its way.
         const val REFILL_DEDUP_MS = 5000L
+        // After an automatic start: checked for a task this long after (longer than the
+        // dedup above, so the retry is not swallowed by it), retried at most this often.
+        const val SLOT_CHECK_MS = 6000L
+        const val SLOT_RETRIES = 2
         const val CREATE_RETRY_MS = 500L
         const val FADE_IN_MS = 150L
         const val FADE_OUT_MS = 250L

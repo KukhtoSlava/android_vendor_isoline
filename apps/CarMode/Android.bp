@@ -25,6 +25,8 @@ android_app {
         "SettingsLibSettingsTheme",
         "SettingsLibCollapsingToolbarBaseActivity",
         "SettingsLibMainSwitchPreference",
+        // The navigator rows with radio buttons (step 20).
+        "SettingsLibSelectorWithWidgetPreference",
         // Car screen UI (step 18): Compose for the media card.
         "androidx.compose.runtime_runtime",
         "androidx.compose.ui_ui",

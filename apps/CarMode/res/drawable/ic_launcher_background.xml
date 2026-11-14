@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- The launcher icon's background: the accent palette, light at the top left to deep at
+     the bottom right, so it follows the wallpaper colors. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="315"
+        android:startColor="@android:color/system_accent1_400"
+        android:endColor="@android:color/system_accent1_700"
+        android:type="linear" />
+</shape>

@@ -10,19 +10,24 @@
         android:title="@string/car_mode_switch"
         android:persistent="false" />
 
-    <ListPreference
+    <!-- One row per navigator, with its icon and a radio button (SettingsActivity); step 20,
+         was a list dialog. -->
+    <PreferenceCategory
         android:key="navigator"
-        android:title="@string/navigator"
-        android:dialogTitle="@string/navigator"
-        android:persistent="false" />
+        android:title="@string/navigator" />
 
-    <ListPreference
-        android:key="orientation"
-        android:title="@string/orientation"
-        android:dialogTitle="@string/orientation"
-        android:entries="@array/orientation_entries"
-        android:entryValues="@array/orientation_values"
-        android:defaultValue="auto" />
+    <PreferenceCategory
+        android:key="screen"
+        android:title="@string/screen">
+
+        <ListPreference
+            android:key="orientation"
+            android:title="@string/orientation"
+            android:dialogTitle="@string/orientation"
+            android:entries="@array/orientation_entries"
+            android:entryValues="@array/orientation_values"
+            android:defaultValue="auto" />
+    </PreferenceCategory>
 
     <Preference
         android:key="footer"

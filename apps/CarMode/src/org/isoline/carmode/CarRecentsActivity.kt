@@ -33,6 +33,7 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.ViewOutlineProvider
+import android.view.WindowInsets
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
@@ -82,6 +83,12 @@ class CarRecentsActivity : Activity() {
         reload()
     }
 
+    // Rotation (handled here, see the manifest): the cards are sized for the screen.
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (!isFinishing) reload()
+    }
+
     override fun onPause() {
         super.onPause()
         // Anything that covers it (a task switched to, Home) ends it: the next press of the
@@ -110,7 +117,7 @@ class CarRecentsActivity : Activity() {
         empty = TextView(this).apply {
             text = getString(R.string.recents_empty)
             setTextColor(getColor(R.color.car_on_surface))
-            textSize = 18f
+            textSize = 22f
             gravity = Gravity.CENTER
             visibility = View.GONE
         }
@@ -118,6 +125,16 @@ class CarRecentsActivity : Activity() {
             setBackgroundColor(getColor(R.color.car_scrim))
             // A tap beside the cards closes the carousel.
             setOnClickListener { finish() }
+            // The window is edge to edge: the carousel's ends stay clear of the system bars
+            // (the navigation bar is on the side in landscape; the last tile ran under it).
+            // Scrolled cards may still pass under them (no clipping at the padding).
+            clipToPadding = false
+            setOnApplyWindowInsetsListener { v, insets ->
+                val bars = insets.getInsets(
+                    WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+                insets
+            }
             addView(scroll, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
             // Above the cards: the "all apps" tile is there even with no recent tasks.
             addView(
@@ -232,11 +249,13 @@ class CarRecentsActivity : Activity() {
                 TextView(context).apply {
                     text = getString(R.string.apps_all)
                     setTextColor(getColor(R.color.car_on_surface))
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, LABEL_SP)
                     maxLines = 1
-                    setPadding(0, (ICON_DP.dp - 20.dp) / 2, 0, 0)
+                    gravity = Gravity.CENTER_VERTICAL
                 },
-                LinearLayout.LayoutParams(MATCH_PARENT, ICON_DP.dp).apply { bottomMargin = 8.dp },
+                LinearLayout.LayoutParams(MATCH_PARENT, ICON_DP.dp).apply {
+                    bottomMargin = HEADER_GAP_DP.dp
+                },
             )
             addView(
                 FrameLayout(context).apply {
@@ -254,10 +273,10 @@ class CarRecentsActivity : Activity() {
                             imageTintList = android.content.res.ColorStateList.valueOf(
                                 getColor(R.color.car_on_surface))
                         },
-                        FrameLayout.LayoutParams(48.dp, 48.dp, Gravity.CENTER),
+                        FrameLayout.LayoutParams(TILE_ICON_DP.dp, TILE_ICON_DP.dp, Gravity.CENTER),
                     )
                 },
-                LinearLayout.LayoutParams(CARD_DP.dp, tileHeight()),
+                LinearLayout.LayoutParams(cardWidth(), thumbHeight()),
             )
             setOnClickListener {
                 Log.i(TAG, "all apps")
@@ -268,17 +287,30 @@ class CarRecentsActivity : Activity() {
                 )
                 finish()
             }
-            layoutParams = LinearLayout.LayoutParams(CARD_DP.dp, WRAP_CONTENT).apply {
+            layoutParams = LinearLayout.LayoutParams(cardWidth(), WRAP_CONTENT).apply {
                 marginStart = GAP_DP.dp / 2
                 marginEnd = GAP_DP.dp / 2
             }
         }
 
-    // As a task card's snapshot: the screen's proportions within the screen's height.
-    private fun tileHeight(): Int {
+    /**
+     * Cards for the car (step 20): a share of the screen's width, about two of them on screen
+     * in landscape and one and a half in portrait, so each one is an easy target; the
+     * snapshot keeps the screen's proportions within [MAX_THUMB_HEIGHT] of its height.
+     */
+    private fun cardWidth(): Int {
         val dm = resources.displayMetrics
-        val byWidth = CARD_DP.dp * dm.heightPixels / dm.widthPixels.coerceAtLeast(1)
-        return byWidth.coerceAtMost(dm.heightPixels * 2 / 3)
+        val w = dm.widthPixels.coerceAtLeast(1)
+        val h = dm.heightPixels.coerceAtLeast(1)
+        val share = if (w > h) CARD_SHARE_LAND else CARD_SHARE_PORT
+        val byHeight = (h * MAX_THUMB_HEIGHT).toInt() * w / h
+        return minOf((w * share).toInt(), byHeight)
+    }
+
+    // The task snapshot's (and the "all apps" tile's) height: the screen's proportions.
+    private fun thumbHeight(): Int {
+        val dm = resources.displayMetrics
+        return cardWidth() * dm.heightPixels / dm.widthPixels.coerceAtLeast(1)
     }
 
     /** One task: app icon and name, the task's snapshot. Tap — switch, swipe up — close. */
@@ -313,33 +345,27 @@ class CarRecentsActivity : Activity() {
                         TextView(context).apply {
                             text = app?.let { pm.getApplicationLabel(it) } ?: pkg
                             setTextColor(getColor(R.color.car_on_surface))
-                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, LABEL_SP)
                             maxLines = 1
-                            setPadding(8.dp, 0, 0, 0)
+                            ellipsize = android.text.TextUtils.TruncateAt.END
+                            setPadding(12.dp, 0, 0, 0)
                         }
                     )
                 },
                 LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-                    bottomMargin = 8.dp
+                    bottomMargin = HEADER_GAP_DP.dp
                 },
             )
-            addView(thumb, LinearLayout.LayoutParams(CARD_DP.dp, thumbHeight()))
+            addView(thumb, LinearLayout.LayoutParams(cardWidth(), thumbHeight()))
             setOnTouchListener(SwipeUp())
         }.also {
-            it.layoutParams = LinearLayout.LayoutParams(CARD_DP.dp, WRAP_CONTENT).apply {
+            it.layoutParams = LinearLayout.LayoutParams(cardWidth(), WRAP_CONTENT).apply {
                 marginStart = GAP_DP.dp / 2
                 marginEnd = GAP_DP.dp / 2
             }
         }
 
         fun setSnapshot(bitmap: Bitmap) = thumb.setImageBitmap(bitmap)
-
-        // The card keeps the screen's proportions, within the screen's height.
-        private fun thumbHeight(): Int {
-            val dm = resources.displayMetrics
-            val byWidth = CARD_DP.dp * dm.heightPixels / dm.widthPixels.coerceAtLeast(1)
-            return byWidth.coerceAtMost(dm.heightPixels * 2 / 3)
-        }
 
         /** Tap — switch; drag up past a third of the card's height (or a fling) — close. */
         private inner class SwipeUp : View.OnTouchListener {
@@ -405,13 +431,20 @@ class CarRecentsActivity : Activity() {
     private companion object {
         const val TAG = "CarMode"
         const val MAX_TASKS = 20
-        // Plan, section 3: cards of 130 dp, horizontal scroll.
-        const val CARD_DP = 130
-        const val GAP_DP = 24
-        const val ICON_DP = 24
-        const val CORNER_DP = 16
+        // Step 20 (was 130 dp cards in the plan): card width as a share of the screen's
+        // width, the snapshot at most this share of its height; horizontal scroll.
+        const val CARD_SHARE_LAND = 0.44f
+        const val CARD_SHARE_PORT = 0.62f
+        const val MAX_THUMB_HEIGHT = 0.68f
+        const val GAP_DP = 32
+        const val ICON_DP = 40
+        const val HEADER_GAP_DP = 12
+        const val LABEL_SP = 20f
+        const val TILE_ICON_DP = 96
+        const val CORNER_DP = 24
         const val ANIM_MS = 200L
         const val FLING_MS = 250L
-        const val EMPTY_TOP_DP = 96
+        // The "no recent apps" text: above the tall cards (step 20).
+        const val EMPTY_TOP_DP = 40
     }
 }
