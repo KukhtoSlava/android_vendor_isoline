@@ -9,6 +9,12 @@ PRODUCT_SYSTEM_EXT_PROPERTIES += \
 
 $(call inherit-product, vendor/isoline/config/themes.mk)
 
+# Boot animation (step 23): made by vendor/isoline/bootanimation/generate.py, which also
+# writes bootanimation.mk with TARGET_BOOTANIMATION; Lineage's bootanimation.zip module
+# then copies it instead of generating its own (vendor/lineage/bootanimation). Not a module
+# of our own: overrides would not remove Lineage's install rule for the same file.
+include vendor/isoline/bootanimation/bootanimation.mk
+
 # Isoline device monitor: UI, sampling and storage (steps 08, 09).
 PRODUCT_PACKAGES += \
     IsolineMonitor
