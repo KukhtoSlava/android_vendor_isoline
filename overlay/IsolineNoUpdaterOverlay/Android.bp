@@ -1,0 +1,15 @@
+//
+// Copyright (C) 2026 The Isoline Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+runtime_resource_overlay {
+    name: "IsolineNoUpdaterOverlay",
+    // Isoline has no OTA server: drop Lineage's Updater (it checks Lineage's server on
+    // boot and owns Settings > System > System update) instead of shipping it unused.
+    // Soong documents RRO overrides for other overlays only, but passes them to Make as
+    // LOCAL_OVERRIDES_PACKAGES, which drops the app; recheck that Updater.apk is not in
+    // system_ext.img after build system updates (docs/steps/24-no-ota.md).
+    overrides: ["Updater"],
+    product_specific: true,
+}

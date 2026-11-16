@@ -15,6 +15,11 @@ $(call inherit-product, vendor/isoline/config/themes.mk)
 # of our own: overrides would not remove Lineage's install rule for the same file.
 include vendor/isoline/bootanimation/bootanimation.mk
 
+# No OTA updates (step 24): Isoline has no update server. The overlay hides
+# Settings > System > System update and overrides Lineage's Updater app.
+PRODUCT_PACKAGES += \
+    IsolineNoUpdaterOverlay
+
 # Isoline device monitor: UI, sampling and storage (steps 08, 09).
 PRODUCT_PACKAGES += \
     IsolineMonitor

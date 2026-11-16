@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- No OTA updates: hide Settings > System > System update, also from search. -->
+    <bool name="config_show_system_update_settings">false</bool>
+</resources>
