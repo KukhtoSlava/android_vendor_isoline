@@ -38,3 +38,11 @@ prebuilt_etc {
     sub_dir: "sysconfig",
     system_ext_specific: true,
 }
+
+// Setup provisioner (/system_ext/priv-app/IsolineProvision, step 27).
+prebuilt_etc {
+    name: "privapp-permissions-isoline-provision.xml",
+    src: "privapp-permissions-isoline-provision.xml",
+    sub_dir: "permissions",
+    system_ext_specific: true,
+}

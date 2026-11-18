@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- IsolineProvision (/system_ext/priv-app, step 27): writes DEVICE_PROVISIONED and
+     USER_SETUP_COMPLETE on first boot. -->
+<permissions>
+    <privapp-permissions package="org.isoline.provision">
+        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+    </privapp-permissions>
+</permissions>
