@@ -46,3 +46,11 @@ prebuilt_etc {
     sub_dir: "permissions",
     system_ext_specific: true,
 }
+
+// Aurora Store "preload" (/product/priv-app/AuroraStore, step 28).
+prebuilt_etc {
+    name: "privapp-permissions-isoline-aurora.xml",
+    src: "privapp-permissions-isoline-aurora.xml",
+    sub_dir: "permissions",
+    product_specific: true,
+}

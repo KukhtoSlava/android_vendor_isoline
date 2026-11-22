@@ -1,2 +1,4 @@
 __pycache__/
 .generate.lock
+# Third-party APKs, put by hand (step 28)
+/prebuilt/apps/*.apk
