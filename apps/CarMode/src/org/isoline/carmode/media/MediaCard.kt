@@ -71,7 +71,8 @@ import org.isoline.carmode.R
  * The media card in the car screen's side panel (step 18, plan section 3): cover, title,
  * source, progress (display only), previous / play-pause / next. Tap on the cover or the
  * title opens the player. Vertical in a tall panel (landscape), horizontal in a wide one
- * (portrait). Empty: "nothing playing" and "continue in <last player>". It fills the whole
+ * (portrait). Empty: "nothing playing" and "continue in <last player>" (with no player used
+ * yet: "open <default music app>", step 29). It fills the whole
  * panel, square-cornered, in the car screen's own background color (step 20): one surface
  * with the screen in either theme.
  */
@@ -153,7 +154,10 @@ private fun Empty(state: MediaState.Empty, onSurface: Color, onContinue: () -> U
                     .padding(horizontal = 24.dp, vertical = 16.dp)
             ) {
                 Text(
-                    stringResource(R.string.media_continue, state.lastLabel),
+                    stringResource(
+                        if (state.isFallback) R.string.media_open else R.string.media_continue,
+                        state.lastLabel,
+                    ),
                     color = onSurface,
                     fontSize = 18.sp,
                     maxLines = 1,

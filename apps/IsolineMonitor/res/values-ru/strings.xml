@@ -10,10 +10,12 @@
     <string name="average">Средн.</string>
     <string name="maximum">Макс.</string>
     <string name="warning_threshold">Порог предупреждения %1$d °C</string>
-    <string name="cluster_frequencies">Частоты кластеров · Snapdragon 865</string>
-    <string name="prime_cluster">Prime A77</string>
-    <string name="big_cluster">Big A77</string>
-    <string name="little_cluster">Little A55</string>
+    <string name="cluster_frequencies">Частоты кластеров</string>
+    <string name="cluster_frequencies_soc">Частоты кластеров · %1$s</string>
+    <string name="prime_cluster">Prime</string>
+    <string name="big_cluster">Big</string>
+    <string name="little_cluster">Little</string>
+    <string name="cluster_with_core">%1$s %2$s</string>
     <plurals name="core_count">
         <item quantity="one">%d ядро</item>
         <item quantity="few">%d ядра</item>

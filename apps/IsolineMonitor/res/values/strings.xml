@@ -10,10 +10,12 @@
     <string name="average">Avg</string>
     <string name="maximum">Max</string>
     <string name="warning_threshold">Warning threshold %1$d °C</string>
-    <string name="cluster_frequencies">Cluster frequencies · Snapdragon 865</string>
-    <string name="prime_cluster">Prime A77</string>
-    <string name="big_cluster">Big A77</string>
-    <string name="little_cluster">Little A55</string>
+    <string name="cluster_frequencies">Cluster frequencies</string>
+    <string name="cluster_frequencies_soc">Cluster frequencies · %1$s</string>
+    <string name="prime_cluster">Prime</string>
+    <string name="big_cluster">Big</string>
+    <string name="little_cluster">Little</string>
+    <string name="cluster_with_core">%1$s %2$s</string>
     <plurals name="core_count">
         <item quantity="one">%d core</item>
         <item quantity="other">%d cores</item>

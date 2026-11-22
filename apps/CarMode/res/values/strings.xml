@@ -14,6 +14,7 @@
     <string name="recents_empty">No recent apps</string>
     <string name="media_nothing">Nothing playing</string>
     <string name="media_continue">Continue in %1$s</string>
+    <string name="media_open">Open %1$s</string>
     <string name="media_play">Play</string>
     <string name="media_pause">Pause</string>
     <string name="media_previous">Previous</string>

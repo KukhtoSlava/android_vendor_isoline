@@ -520,7 +520,8 @@ private fun FrequencyCard(clusters: List<ClusterFrequency>) {
     val format = rememberNumberFormat()
     MonitorCard {
         Text(
-            stringResource(R.string.cluster_frequencies),
+            SocInfo.current.name?.let { stringResource(R.string.cluster_frequencies_soc, it) }
+                ?: stringResource(R.string.cluster_frequencies),
             style = MaterialTheme.typography.titleMedium,
         )
         if (clusters.isEmpty()) {
@@ -705,14 +706,18 @@ private fun ThinProgress(progress: Double, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun clusterName(name: ClusterName) =
-    stringResource(
-        when (name) {
-            ClusterName.PRIME -> R.string.prime_cluster
-            ClusterName.BIG -> R.string.big_cluster
-            ClusterName.LITTLE -> R.string.little_cluster
-        }
-    )
+private fun clusterName(name: ClusterName): String {
+    val role =
+        stringResource(
+            when (name) {
+                ClusterName.PRIME -> R.string.prime_cluster
+                ClusterName.BIG -> R.string.big_cluster
+                ClusterName.LITTLE -> R.string.little_cluster
+            }
+        )
+    val core = SocInfo.current.coreNames[name] ?: return role
+    return stringResource(R.string.cluster_with_core, role, core)
+}
 
 @Composable
 private fun temperature(value: String) = stringResource(R.string.temperature_value, value)

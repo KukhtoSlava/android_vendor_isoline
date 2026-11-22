@@ -21,6 +21,7 @@ import android.app.BroadcastOptions
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.MediaMetadata
@@ -44,8 +45,16 @@ import org.isoline.carmode.CarModeController
 
 /** What the media card shows: one player, or nothing (with the last player to continue in). */
 sealed interface MediaState {
-    /** Nothing to show; [lastPackage]/[lastLabel]: the player used last, if known. */
-    data class Empty(val lastPackage: String?, val lastLabel: String?) : MediaState
+    /**
+     * Nothing to show; [lastPackage]/[lastLabel]: the player used last, if known. With no
+     * player used yet, the default music app instead, and [isFallback] is set: the card
+     * offers to open it rather than to continue in it.
+     */
+    data class Empty(
+        val lastPackage: String?,
+        val lastLabel: String?,
+        val isFallback: Boolean = false,
+    ) : MediaState
 
     data class Playing(
         val packageName: String,
@@ -178,8 +187,15 @@ class MediaRepository(context: Context) {
      * system would route a media key to (see [resume]).
      */
     fun continueLast() {
-        val pkg = (_state.value as? MediaState.Empty)?.lastPackage ?: return
-        resume(pkg)
+        val empty = _state.value as? MediaState.Empty ?: return
+        val pkg = empty.lastPackage ?: return
+        if (!installed(pkg)) {
+            // Uninstalled while shown (no package receiver here): show what is left instead.
+            _state.value = emptyState()
+            return
+        }
+        // Nothing to resume in a player never used here: just open it.
+        if (empty.isFallback) launch(pkg) else resume(pkg)
     }
 
     /**
@@ -452,7 +468,8 @@ class MediaRepository(context: Context) {
 
     /**
      * No live session to show: the remembered track of the last player (play resumes it),
-     * or, if no track is known, the plain empty state with "continue in". The artwork comes
+     * or, if no track is known, the plain empty state with "continue in", or, with no
+     * player used yet, "open" the default music app ([fallbackState]). The artwork comes
      * from memory, or is read in the background and filled in.
      */
     private fun emptyState(): MediaState {
@@ -460,10 +477,11 @@ class MediaRepository(context: Context) {
         if (pkg != null && !installed(pkg)) {
             // Uninstalled: forget it and its track.
             forget()
-            return MediaState.Empty(null, null)
+            return fallbackState()
         }
+        if (pkg == null) return fallbackState()
         val title = prefs.getString(PREF_LAST_TITLE, null)
-        if (pkg == null || title == null) return MediaState.Empty(pkg, pkg?.let { appLabel(it) })
+        if (title == null) return MediaState.Empty(pkg, appLabel(pkg))
         val subtitle = prefs.getString(PREF_LAST_SUBTITLE, null)
         val track = trackKey(pkg, title, subtitle)
         val art = cachedArt?.takeIf { it.first == track }?.second
@@ -529,6 +547,35 @@ class MediaRepository(context: Context) {
         runCatching { context.packageManager.getPackageInfo(pkg, 0) }.isSuccess
 
     private fun log(msg: String) = Log.i(TAG, "media: $msg")
+
+    /** No player used yet: offer the default music app, if there is one. */
+    private fun fallbackState(): MediaState.Empty {
+        val pkg = defaultMusicApp() ?: return MediaState.Empty(null, null)
+        return MediaState.Empty(pkg, appLabel(pkg), isFallback = true)
+    }
+
+    /**
+     * The music app (CATEGORY_APP_MUSIC): the one the user picked as default, or the only
+     * one installed. Several without a default (the resolver would ask): none.
+     */
+    private fun defaultMusicApp(): String? {
+        val pm = context.packageManager
+        val intent = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC)
+        return runCatching {
+            val packages =
+                pm.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
+                    .map { it.activityInfo.packageName }
+                    .distinct()
+            // The resolver itself ("android") is never among the candidates.
+            packages.singleOrNull()
+                ?: pm.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
+                    ?.activityInfo
+                    ?.packageName
+                    ?.takeIf { it in packages }
+        }.onFailure { Log.w(TAG, "cannot resolve the music app", it) }
+            .getOrNull()
+            ?.takeIf { pm.getLaunchIntentForPackage(it) != null }
+    }
 
     private fun appLabel(pkg: String): String =
         runCatching {

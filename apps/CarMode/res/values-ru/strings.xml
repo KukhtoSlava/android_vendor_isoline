@@ -14,6 +14,7 @@
     <string name="recents_empty">Нет недавних приложений</string>
     <string name="media_nothing">Ничего не играет</string>
     <string name="media_continue">Продолжить в %1$s</string>
+    <string name="media_open">Открыть %1$s</string>
     <string name="media_play">Играть</string>
     <string name="media_pause">Пауза</string>
     <string name="media_previous">Назад</string>
