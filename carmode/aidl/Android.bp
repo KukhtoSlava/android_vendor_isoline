@@ -3,7 +3,7 @@ package {
 }
 
 // Car mode: binder contract between the car screen app (org.isoline.carmode) and
-// CarMapService in SystemUI, which owns the navigator's task (step 14).
+// CarMapService in SystemUI, which owns the navigator's task.
 java_library {
     name: "isoline-carmode-aidl",
     srcs: ["org/isoline/carmode/*.aidl"],

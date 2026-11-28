@@ -9,7 +9,7 @@ runtime_resource_overlay {
     // boot and owns Settings > System > System update) instead of shipping it unused.
     // Soong documents RRO overrides for other overlays only, but passes them to Make as
     // LOCAL_OVERRIDES_PACKAGES, which drops the app; recheck that Updater.apk is not in
-    // system_ext.img after build system updates (docs/steps/24-no-ota.md).
+    // system_ext.img after build system updates.
     overrides: ["Updater"],
     product_specific: true,
 }

@@ -3,7 +3,7 @@
 # Copyright (C) 2026 The Isoline Project
 # SPDX-License-Identifier: Apache-2.0
 #
-"""Generates the Isoline branding overlays (step 26).
+"""Generates the Isoline branding overlays.
 
 LineageOS projects that Isoline does not fork show "LineageOS"/"Lineage" in a few
 user-visible strings, translated into ~60 languages. A string overridden only in values/

@@ -1,4 +1,4 @@
-// Isoline CPU load service (docs/steps/11-cpuload-service.md).
+// Isoline CPU load service.
 
 package {
     default_applicable_licenses: ["Android-Apache-2.0"],

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Isoline palette (IsolineColorsOverlay, step 03), dark. -->
+    <!-- Isoline palette (IsolineColorsOverlay), dark. -->
     <color name="car_background">@android:color/system_background_dark</color>
     <color name="car_surface">@android:color/system_surface_container_dark</color>
     <color name="car_on_surface">@android:color/system_on_surface_dark</color>
-    <!-- Recents carousel background over the screen it opens on (step 17). -->
+    <!-- Recents carousel background over the screen it opens on. -->
     <color name="car_scrim">#E6000000</color>
 </resources>

@@ -3,7 +3,7 @@
      Copyright (C) 2026 The Isoline Project
      SPDX-License-Identifier: Apache-2.0
 -->
-<!-- Car mode (step 20): the navigation bar's buttons in the theme's primary color instead
+<!-- Car mode: the navigation bar's buttons in the theme's primary color instead
      of white / grey. NavbarButtonsViewController picks the light color over a dark
      background and the dark one over a light background (dark intensity of the app under
      the bar). The Isoline palette's primary is magenta in the light theme and lime in the

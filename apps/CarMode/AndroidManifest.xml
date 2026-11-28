@@ -14,12 +14,12 @@
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <!-- PRIVATE_FLAG_TRUSTED_OVERLAY (signature|module|recents): without it InputDispatcher
          drops touches to the embedded task as occluded by an untrusted window. Also the
-         all-apps sheet's 1x1 key-focus window for Back (TYPE_SYSTEM_DIALOG, step 19). -->
+         all-apps sheet's 1x1 key-focus window for Back (TYPE_SYSTEM_DIALOG). -->
     <uses-permission android:name="android.permission.INTERNAL_SYSTEM_WINDOW" />
-    <!-- Car mode (step 15): the navigation bar mode overlay is switched to buttons while
+    <!-- Car mode: the navigation bar mode overlay is switched to buttons while
          car mode is on (signature|privileged). -->
     <uses-permission android:name="android.permission.CHANGE_OVERLAY_PACKAGES" />
-    <!-- Notification bubbles off while car mode is on (step 16): Settings.Secure
+    <!-- Notification bubbles off while car mode is on: Settings.Secure
          notification_bubbles (signature|privileged|development, privapp allowlist). -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
     <!-- Receive ACTION_ENTER/EXIT_CAR_MODE_PRIORITIZED, sent only to holders of this
@@ -30,7 +30,7 @@
          allowlist) for an app targeting S+. -->
     <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
     <uses-permission android:name="android.permission.STATUS_BAR" />
-    <!-- Recents carousel (step 17): the recent tasks (REAL_GET_TASKS, signature|privileged)
+    <!-- Recents carousel: the recent tasks (REAL_GET_TASKS, signature|privileged)
          and switching to one (START_TASKS_FROM_RECENTS, signature|privileged|recents) - in
          the privapp allowlist; closing one (REMOVE_TASKS, signature|recents|role) and its
          snapshot (READ_FRAME_BUFFER, signature|recents|role with the readback_screenshot flag of
@@ -41,17 +41,17 @@
     <uses-permission android:name="android.permission.REMOVE_TASKS" />
     <uses-permission android:name="android.permission.READ_FRAME_BUFFER" />
     <uses-permission android:name="android.permission.MANAGE_ACTIVITY_TASKS" />
-    <!-- Media card (step 18): the active media sessions and their controls
+    <!-- Media card: the active media sessions and their controls
          (MEDIA_CONTENT_CONTROL, signature|privileged, in the privapp allowlist). -->
     <uses-permission android:name="android.permission.MEDIA_CONTENT_CONTROL" />
-    <!-- Media card resume (step 20): the play key sent to a closed player lets it start its
+    <!-- Media card resume: the play key sent to a closed player lets it start its
          playback foreground service, as the system's media keys do
          (signature|privileged, in the privapp allowlist). -->
     <uses-permission android:name="android.permission.START_FOREGROUND_SERVICES_FROM_BACKGROUND" />
     <!-- Put the navigation mode back after a reboot (car mode does not survive one). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
-    <!-- The app's icon (the apps list, settings): ic_launcher (step 20); the tile keeps its
+    <!-- The app's icon (the apps list, settings): ic_launcher; the tile keeps its
          glyph, ic_car_mode. -->
     <application
         android:label="@string/app_name"
@@ -62,7 +62,7 @@
              entering car mode without being recreated (the session and the surface would go
              away), and the overlay changes that come with it (assetsPaths: the navigation bar
              mode overlay targets android; recreating the screen while the navigator was
-             still launching lost the slot's task, step 21). No launcher entry: car mode
+             still launching lost the slot's task). No launcher entry: car mode
              starts it as the car dock (CAR_DOCK with dock_home: Home leads here while car
              mode is on). Its own task affinity: a singleTask activity would otherwise start
              in the app's task with the settings on top of it. -->
@@ -87,7 +87,7 @@
                 android:value="true" />
         </activity>
 
-        <!-- Recents carousel (step 17): the launcher fork opens it for every way to Overview
+        <!-- Recents carousel: the launcher fork opens it for every way to Overview
              while car mode is on. START_TASKS_FROM_RECENTS: the launcher holds it as the
              recents component (it is signed with another key than this app, so a signature
              permission of ours would not do); other apps do not. -->

@@ -40,7 +40,7 @@ data class AppEntry(
 )
 
 /**
- * The apps list of the car screen's sheet (step 19, plan section 3): launcher activities
+ * The apps list of the car screen's sheet: launcher activities
  * of the user and their profiles (LauncherApps), alphabetical, with badged icons rendered
  * once and kept in memory. Not Launcher3's model: this is another process. Kept up to date
  * by LauncherApps callbacks while [start]ed; loading runs off the main thread.

@@ -44,7 +44,7 @@ import java.util.concurrent.Executors
 import kotlin.math.abs
 
 /**
- * The car mode recents carousel (step 17, plan S12): the recents button opens it instead of
+ * The car mode recents carousel: the recents button opens it instead of
  * Quickstep's Overview, which would animate to the regular home screen (the launcher fork
  * redirects every way to Overview here while car mode is on). Cards of the recent tasks,
  * most recent first, without the car screen, the settings and the navigator in the map
@@ -152,7 +152,7 @@ class CarRecentsActivity : Activity() {
         val tasks = recentTasks()
         empty.visibility = if (tasks.isEmpty()) View.VISIBLE else View.GONE
         addTasks(tasks, seq)
-        // The last tile: all apps (plan, S12).
+        // The last tile: all apps.
         row.addView(allAppsTile())
     }
 
@@ -241,7 +241,7 @@ class CarRecentsActivity : Activity() {
         if (row.childCount <= 1) empty.visibility = View.VISIBLE
     }
 
-    /** The last tile: opens the car screen's all-apps sheet (step 19). */
+    /** The last tile: opens the car screen's all-apps sheet. */
     private fun allAppsTile(): View =
         LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -294,7 +294,7 @@ class CarRecentsActivity : Activity() {
         }
 
     /**
-     * Cards for the car (step 20): a share of the screen's width, about two of them on screen
+     * Cards for the car: a share of the screen's width, about two of them on screen
      * in landscape and one and a half in portrait, so each one is an easy target; the
      * snapshot keeps the screen's proportions within [MAX_THUMB_HEIGHT] of its height.
      */
@@ -431,7 +431,7 @@ class CarRecentsActivity : Activity() {
     private companion object {
         const val TAG = "CarMode"
         const val MAX_TASKS = 20
-        // Step 20 (was 130 dp cards in the plan): card width as a share of the screen's
+        // Card width as a share of the screen's
         // width, the snapshot at most this share of its height; horizontal scroll.
         const val CARD_SHARE_LAND = 0.44f
         const val CARD_SHARE_PORT = 0.62f
@@ -444,7 +444,7 @@ class CarRecentsActivity : Activity() {
         const val CORNER_DP = 24
         const val ANIM_MS = 200L
         const val FLING_MS = 250L
-        // The "no recent apps" text: above the tall cards (step 20).
+        // The "no recent apps" text: above the tall cards.
         const val EMPTY_TOP_DP = 40
     }
 }

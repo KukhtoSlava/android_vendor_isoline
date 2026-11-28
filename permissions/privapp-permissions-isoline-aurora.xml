@@ -3,7 +3,7 @@
      Copyright (C) 2026 The Isoline Project
      SPDX-License-Identifier: Apache-2.0
 -->
-<!-- Aurora Store "preload" (/product/priv-app, step 28): installs and removes apps
+<!-- Aurora Store "preload" (/product/priv-app): installs and removes apps
      without a prompt. Its other permissions are normal or app-op ones. -->
 <permissions>
     <privapp-permissions package="com.aurora.store">

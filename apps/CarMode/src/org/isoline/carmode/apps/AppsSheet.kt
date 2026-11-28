@@ -56,7 +56,7 @@ import kotlin.math.roundToInt
 import org.isoline.carmode.R
 
 /**
- * The all-apps screen of the car screen (step 19, full screen since step 20): over the map
+ * The all-apps screen of the car screen (full screen): over the map
  * and the media card, a title and the apps grid. Opened from the recents carousel's "all
  * apps" tile only; Back and Home close it (no close button, the user's choice).
  * [progress] (0 closed, 1 open) is animated by the car screen: the screen fades in and

@@ -1,8 +1,7 @@
 #!/bin/bash
-# Car mode regression suite (step 14; from the TaskView lab suite, docs/car-mode-taskview.md
-# 5.7). Needs SystemUI with CarMapService and the CarMode app on a connected userdebug
-# device (adb root), with Jelly, Etar and Files (com.android.documentsui). Prints
-# PASS/FAIL per scenario, exits non-zero on a failure. Leaves the car screen running.
+# Car mode regression suite. Needs SystemUI with CarMapService and the CarMode app on a
+# connected userdebug device (adb root), with Jelly, Etar and Files (com.android.documentsui).
+# Prints PASS/FAIL per scenario, exits non-zero on a failure. Leaves the car screen running.
 
 c() { adb shell am broadcast -a org.isoline.carmode.CMD -p org.isoline.carmode --es cmd "$1" >/dev/null; }
 clr() { adb logcat -c; adb logcat -b events -c; }
@@ -85,7 +84,7 @@ launcher() { adb shell am start -a android.intent.action.MAIN -c android.intent.
 tid() { std | grep "$1" | head -1 | cut -d' ' -f1; }
 clean() { for t in $(std | grep -E "$APPS" | cut -d' ' -f1); do adb shell am stack remove $t; done; }
 
-# The suite drives the car screen outside car mode (step 15): in car mode Home and the
+# The suite drives the car screen outside car mode: in car mode Home and the
 # session tests behave differently and fail for that reason alone.
 if adb shell dumpsys uimode | grep -q "mCarModeEnabled=true"; then
     echo "car mode is on: turn it off first"; exit 2
@@ -243,7 +242,7 @@ check "moved-out task not re-adopted" "$([ "$(slot)" = 0 ] && std | grep -q 'ful
 setp debug.isoline.carmap.deny ""
 c collapse; sleep 1.5; drop_loose; c refill:on; c start:org.lineageos.jelly; sleep 4
 
-# 10f lost launch (step 21): Shell gives up on a launch and no task comes (the task went to
+# 10f lost launch: Shell gives up on a launch and no task comes (the task went to
 # another TaskView's launch, e.g. a released session's for a single-task navigator).
 # SystemUI starts it again once, after the launch's adoption window, in a fresh TaskView;
 # not a second time; not after a remove. Hook: every new value of lose_launch loses the

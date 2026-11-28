@@ -3,7 +3,7 @@
      Copyright (C) 2026 The Isoline Project
      SPDX-License-Identifier: Apache-2.0
 
-     Car mode (step 16): the navigation bar's button icons while car mode is on. On phones
+     Car mode: the navigation bar's button icons while car mode is on. On phones
      Android 17 draws the three-button bar in the launcher's taskbar (Launcher3QuickStep,
      NavbarButtonsViewController, quickstep/res/drawable/ic_sysbar_*), not in SystemUI. Not
      static: the car mode app (CarModeController) enables it with car mode and disables it

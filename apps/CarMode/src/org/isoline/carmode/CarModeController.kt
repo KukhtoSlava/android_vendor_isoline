@@ -30,11 +30,11 @@ import android.provider.Settings
 import android.util.Log
 
 /**
- * Entering and leaving car mode (step 15). Car mode is Android's own (UiModeManager): with
+ * Entering and leaving car mode. Car mode is Android's own (UiModeManager): with
  * config_enableCarDockHomeLaunch (IsolineCarModeOverlay) the system starts the CAR_DOCK
  * activity, CarHomeActivity, and Home leads there while the mode is on.
  *
- * While car mode is on (steps 15, 16): the navigation bar has three buttons (gestures go
+ * While car mode is on: the navigation bar has three buttons (gestures go
  * to the launcher's own recents and home, past the car screen) with car mode icons;
  * notification bubbles are off (they would float over the map). This is not done as
  * "switch on enter, put back on exit": car mode can be turned on and off by others (a car
@@ -153,7 +153,7 @@ object CarModeController {
             stillValid = { pkg ->
                 runCatching { om.getOverlayInfo(pkg, user) != null }.getOrDefault(true)
             },
-            // The keys of step 15: a record written by it is still given back.
+            // The original keys: a record written with them is still given back.
             phaseKey = "nav_phase",
             savedKey = "saved_nav_overlay",
             keptKey = "nav_user_kept",

@@ -14,7 +14,7 @@ directories:
     - frameworks/base/core/res
     - frameworks/base/services/core
     - packages/apps/Launcher3
-    # Next roadmap stages (Settings section, setup wizard, OTA, slider)
+    # Other projects Isoline touches
     - packages/apps/Settings
     - packages/apps/SetupWizard
     - packages/apps/Updater

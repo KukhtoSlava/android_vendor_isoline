@@ -23,7 +23,7 @@ prebuilt_etc {
     system_ext_specific: true,
 }
 
-// Car mode app (/system_ext/priv-app/CarMode): its privileged permissions (step 15).
+// Car mode app (/system_ext/priv-app/CarMode): its privileged permissions.
 prebuilt_etc {
     name: "privapp-permissions-isoline-carmode.xml",
     src: "privapp-permissions-isoline-carmode.xml",
@@ -31,7 +31,7 @@ prebuilt_etc {
     system_ext_specific: true,
 }
 
-// Car mode broadcasts to the car mode app's manifest receiver (step 15).
+// Car mode broadcasts to the car mode app's manifest receiver.
 prebuilt_etc {
     name: "sysconfig-isoline-carmode.xml",
     src: "sysconfig-isoline-carmode.xml",
@@ -39,7 +39,7 @@ prebuilt_etc {
     system_ext_specific: true,
 }
 
-// Setup provisioner (/system_ext/priv-app/IsolineProvision, step 27).
+// Setup provisioner (/system_ext/priv-app/IsolineProvision).
 prebuilt_etc {
     name: "privapp-permissions-isoline-provision.xml",
     src: "privapp-permissions-isoline-provision.xml",
@@ -47,7 +47,7 @@ prebuilt_etc {
     system_ext_specific: true,
 }
 
-// Aurora Store "preload" (/product/priv-app/AuroraStore, step 28).
+// Aurora Store "preload" (/product/priv-app/AuroraStore).
 prebuilt_etc {
     name: "privapp-permissions-isoline-aurora.xml",
     src: "privapp-permissions-isoline-aurora.xml",

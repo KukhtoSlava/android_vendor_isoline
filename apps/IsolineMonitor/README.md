@@ -5,9 +5,6 @@ activity has no launcher entry; Settings and SystemUI open the exported
 `org.isoline.monitor.action.MONITOR` action with the `DEFAULT` category, restricted to this package
 (`setPackage`), so no other app can claim the action.
 
-The whole subsystem (UI, sampling, storage, live mode, CPU load service, SELinux) is described in
-`docs/monitor.md`; the step-by-step history is in `docs/steps/08` to `11`.
-
 ## Collection
 
 While the device is awake, an inexact non-wakeup elapsed-realtime alarm collects one sample about

@@ -15,7 +15,7 @@ android_app {
 
     static_libs: [
         "isoline-monitor-aidl",
-        // CPU load service client (step 11).
+        // CPU load service client.
         "org.isoline.cpuload-java",
         "kotlin-stdlib",
         "androidx.activity_activity-compose",

@@ -57,7 +57,7 @@ class TemporaryOverride(
     /** Whether a saved value can still be set (e.g. its overlay still exists). */
     private val stillValid: (String) -> Boolean = { true },
     // Record keys; given explicitly where a record from an earlier version must still be
-    // read (the navigation bar's, step 15).
+    // read (the navigation bar's).
     private val phaseKey: String = "${key}_phase",
     private val savedKey: String = "${key}_saved",
     private val keptKey: String = "${key}_kept",

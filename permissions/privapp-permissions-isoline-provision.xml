@@ -3,7 +3,7 @@
      Copyright (C) 2026 The Isoline Project
      SPDX-License-Identifier: Apache-2.0
 -->
-<!-- IsolineProvision (/system_ext/priv-app, step 27): writes DEVICE_PROVISIONED and
+<!-- IsolineProvision (/system_ext/priv-app): writes DEVICE_PROVISIONED and
      USER_SETUP_COMPLETE on first boot. -->
 <permissions>
     <privapp-permissions package="org.isoline.provision">

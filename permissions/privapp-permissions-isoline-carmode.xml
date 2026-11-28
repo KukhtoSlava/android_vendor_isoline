@@ -3,7 +3,7 @@
      Copyright (C) 2026 The Isoline Project
      SPDX-License-Identifier: Apache-2.0
 
-     Car mode (step 15). Without this allowlist system_server refuses to boot
+     Car mode. Without this allowlist system_server refuses to boot
      ("Signature|privileged permissions not in privileged permission allowlist"), even for
      a platform-signed app.
 -->
@@ -15,14 +15,14 @@
         <permission name="android.permission.HANDLE_CAR_MODE_CHANGES" />
         <!-- The tile closes the shade (StatusBarManager.collapsePanels). -->
         <permission name="android.permission.STATUS_BAR" />
-        <!-- Notification bubbles off while car mode is on (step 16). -->
+        <!-- Notification bubbles off while car mode is on. -->
         <permission name="android.permission.WRITE_SECURE_SETTINGS" />
-        <!-- Recents carousel (step 17): the recent tasks, switching to one. -->
+        <!-- Recents carousel: the recent tasks, switching to one. -->
         <permission name="android.permission.REAL_GET_TASKS" />
         <permission name="android.permission.START_TASKS_FROM_RECENTS" />
-        <!-- Media card (step 18): the active media sessions. -->
+        <!-- Media card: the active media sessions. -->
         <permission name="android.permission.MEDIA_CONTENT_CONTROL" />
-        <!-- Media card resume (step 20): the play key sent to a closed player. -->
+        <!-- Media card resume: the play key sent to a closed player. -->
         <permission name="android.permission.START_FOREGROUND_SERVICES_FROM_BACKGROUND" />
     </privapp-permissions>
 </permissions>

@@ -22,7 +22,7 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 
 /**
- * The car mode tile (step 15). Not in the shade by default: the user adds and places it in
+ * The car mode tile. Not in the shade by default: the user adds and places it in
  * the shade editor. Tap turns car mode on or off; a long press opens the settings
  * (SettingsActivity handles ACTION_QS_TILE_PREFERENCES). Not an active tile: it reads car
  * mode whenever the shade shows it, and CarModeReceiver updates it while it is shown.

@@ -10,8 +10,7 @@
         android:title="@string/car_mode_switch"
         android:persistent="false" />
 
-    <!-- One row per navigator, with its icon and a radio button (SettingsActivity); step 20,
-         was a list dialog. -->
+    <!-- One row per navigator, with its icon and a radio button (SettingsActivity). -->
     <PreferenceCategory
         android:key="navigator"
         android:title="@string/navigator" />

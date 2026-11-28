@@ -3,7 +3,7 @@
      Copyright (C) 2026 The Isoline Project
      SPDX-License-Identifier: Apache-2.0
 -->
-<!-- Car mode (step 20): the buttons' color over the taskbar's own background in the dark
+<!-- Car mode: the buttons' color over the taskbar's own background in the dark
      theme (NavbarButtonsViewController reads it only then): the dark theme's primary. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:color="@android:color/system_primary_dark"/>

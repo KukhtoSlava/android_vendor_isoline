@@ -19,4 +19,4 @@ Refresh from upstream (manual merge, the layout and names differ):
   git clone https://github.com/jacksonfdam/UmainLauncher /tmp/uml
   # app/src/main/java/com/umain/launcher -> src/org/isoline/cockpit (package renamed)
   # app/src/main/res                     -> res (app_name, ic_launcher* renamed to cockpit_*)
-  # then re-apply the Isoline changes listed in docs/steps/04-cockpit-launcher.md
+  # then re-apply the Isoline changes (git log -- apps/Cockpit)

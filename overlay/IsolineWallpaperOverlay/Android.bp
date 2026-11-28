@@ -7,7 +7,7 @@
 // wallpaper. Static RRO on "android".
 //
 // Both variants (dark/lime and light/pink) are bundled in Cockpit, which sets
-// the one matching the theme while the wallpaper is ours (docs/steps/04).
+// the one matching the theme while the wallpaper is ours.
 //
 
 runtime_resource_overlay {

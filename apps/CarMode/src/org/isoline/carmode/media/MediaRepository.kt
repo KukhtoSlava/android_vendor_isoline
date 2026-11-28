@@ -73,18 +73,18 @@ sealed interface MediaState {
         val canSkipNext: Boolean,
         /**
          * The last track of a player that has no live session (closed, or an empty session):
-         * shown from what was remembered; play resumes it (step 20, see resume).
+         * shown from what was remembered; play resumes it (see resume).
          */
         val resumable: Boolean = false,
     ) : MediaState
 }
 
 /**
- * The media session the car screen's card shows (step 18, plan section 3): of the active
+ * The media session the car screen's card shows: of the active
  * sessions (MediaSessionManager, MEDIA_CONTENT_CONTROL), the one that plays, otherwise the
  * one active most recently. The player last shown and its last track (title, artist,
  * artwork) are remembered: with no live session the card shows that track, and play
- * resumes it in its player (step 20). Main thread; [start] and [stop] with the car screen.
+ * resumes it in its player. Main thread; [start] and [stop] with the car screen.
  */
 class MediaRepository(context: Context) {
     private val context = context.applicationContext

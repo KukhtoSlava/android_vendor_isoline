@@ -2,10 +2,10 @@
 # Copyright (C) 2026 The Isoline Project
 # SPDX-License-Identifier: Apache-2.0
 #
-# Third-party apps preinstalled in Isoline (step 28). The APKs are put here by hand and
+# Third-party apps preinstalled in Isoline. The APKs are put here by hand and
 # are not in git (.gitignore, for now): each module exists only when its APK is present,
 # so a checkout without them still builds. Make, not Soong: an android_app_import with a
-# missing apk would fail the whole build. Versions and sources: docs/steps/28-preinstalled-apps.md.
+# missing apk would fail the whole build.
 #
 # Both APKs are installed byte for byte (LOCAL_REPLACE_PREBUILT_APK_INSTALLED): they are
 # signed by their developers with APK Signature Scheme v2+, and the usual prebuilt

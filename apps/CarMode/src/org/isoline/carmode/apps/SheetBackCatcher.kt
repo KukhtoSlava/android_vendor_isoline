@@ -28,7 +28,7 @@ import android.window.OnBackInvokedDispatcher
 
 /**
  * Back for the all-apps sheet. The car screen's window is not focusable (a tap on it would
- * raise its task over the map's, docs/car-mode-taskview.md 4.2), so keys go to the window
+ * raise its task over the map's), so keys go to the window
  * of the top task — the navigator's, or nobody's with an empty slot. Back would then go
  * through the hidden navigator's screens instead of closing the sheet. While the sheet is
  * up, a 1x1 invisible, untouchable system dialog window above the apps takes the key focus

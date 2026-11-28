@@ -3,7 +3,7 @@
      Copyright (C) 2026 The Isoline Project
      SPDX-License-Identifier: Apache-2.0
 -->
-<!-- Car mode's icon in the apps list (step 20): a steering wheel on the palette's accent
+<!-- Car mode's icon in the apps list: a steering wheel on the palette's accent
      gradient; the monochrome layer is for themed icons. The quick settings tile keeps its
      own glyph (ic_car_mode). -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">

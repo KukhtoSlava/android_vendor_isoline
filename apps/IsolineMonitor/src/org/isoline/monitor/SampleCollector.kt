@@ -128,7 +128,7 @@ private object BatteryReader {
 }
 
 /**
- * CPU load from the isoline_cpuload service (step 11): this app (platform_app) may not read
+ * CPU load from the isoline_cpuload service: this app (platform_app) may not read
  * /proc/stat, the service hands over the raw counters. Load is the share of non-idle ticks between
  * two readings; the previous reading is kept here, so the service stays stateless.
  * - Background samples ([persistSnapshot] = true) compare with the previous background sample, kept

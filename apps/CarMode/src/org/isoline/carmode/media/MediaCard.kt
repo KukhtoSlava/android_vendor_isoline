@@ -68,12 +68,12 @@ import kotlinx.coroutines.delay
 import org.isoline.carmode.R
 
 /**
- * The media card in the car screen's side panel (step 18, plan section 3): cover, title,
+ * The media card in the car screen's side panel: cover, title,
  * source, progress (display only), previous / play-pause / next. Tap on the cover or the
  * title opens the player. Vertical in a tall panel (landscape), horizontal in a wide one
  * (portrait). Empty: "nothing playing" and "continue in <last player>" (with no player used
- * yet: "open <default music app>", step 29). It fills the whole
- * panel, square-cornered, in the car screen's own background color (step 20): one surface
+ * yet: "open <default music app>"). It fills the whole
+ * panel, square-cornered, in the car screen's own background color: one surface
  * with the screen in either theme.
  */
 @Composable
@@ -259,8 +259,8 @@ private fun Progress(state: MediaState.Playing, onSurface: Color) {
 /**
  * Previous / play-pause / next, centred, the play button 1.25 times the others. They take
  * [size] when there is room and shrink together (never below [BUTTON_MIN]) when the row is
- * narrow: in portrait the column beside the cover is only about 180 dp wide (step 20 fix,
- * the fixed sizes overflowed it).
+ * narrow: in portrait the column beside the cover is only about 180 dp wide
+ * (fixed sizes would overflow it).
  */
 @Composable
 private fun Controls(
@@ -323,8 +323,7 @@ private fun Button(
     }
 }
 
-// Plan, section 3: buttons of at least 52 dp (vertical card) / 44 dp (horizontal); larger
-// for the car since step 20.
+// Buttons of at least 52 dp (vertical card) / 44 dp (horizontal), larger for the car.
 private val BUTTON_TALL = 72.dp
 private val BUTTON_WIDE = 64.dp
 private val BUTTON_MIN = 44.dp

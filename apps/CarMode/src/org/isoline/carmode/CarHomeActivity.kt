@@ -70,14 +70,12 @@ import kotlin.math.hypot
 
 /**
  * The car screen: a map slot (2/3 of the screen, all of it when expanded) and a side panel
- * with the media card (step 18).
+ * with the media card.
  *
  * The slot is a SurfaceView; SystemUI's CarMapService embeds the navigator's task under
- * it. Everything here follows the TaskView lab results, vendor/isoline/docs/
- * car-mode-taskview.md: window flags (4.2, 4.3), raising the map on resume (4.8), the
- * fade-through resize (4.23), no snapshot or preview (4.25), refilling an empty slot
- * (4.26), and the client-side items of section 5.7 (session generations, transition
- * tokens, calls that survive SystemUI's death).
+ * it. Hence the window flags, raising the map on resume, the fade-through resize, no
+ * snapshot or preview, refilling an empty slot, and the session generations, transition
+ * tokens and calls that survive SystemUI's death.
  *
  * userdebug/eng builds accept adb commands (used by test/suite.sh); the sender needs DUMP:
  *   am broadcast -a org.isoline.carmode.CMD -p org.isoline.carmode --es cmd <cmd>
@@ -92,13 +90,13 @@ class CarHomeActivity : Activity() {
     private lateinit var surfaceView: SurfaceView
     private lateinit var catcher: View
     private lateinit var panel: FrameLayout
-    // Entering the car screen (step 20): a dark curtain over everything that lifts like the
+    // Entering the car screen: a dark curtain over everything that lifts like the
     // shade, so the screen comes out of the dark instead of popping in.
     private lateinit var curtain: View
-    // Media card (step 18): the session it shows, and the card's lifecycle.
+    // Media card: the session it shows, and the card's lifecycle.
     private val media by lazy { MediaRepository(this) }
     private val composeHost = ComposeHost()
-    // All-apps screen (step 19, full screen since step 20): 0 closed .. 1 open, opened by
+    // All-apps screen (full screen): 0 closed .. 1 open, opened by
     // the recents carousel's tile; the catalog behind it.
     private val catalog by lazy { AppCatalog(this) }
     private val sheetProgress = mutableFloatStateOf(0f)
@@ -230,7 +228,7 @@ class CarHomeActivity : Activity() {
 
         // Back goes to the navigator (the car screen's window is not focusable, 4.2); on its
         // root it comes here: it closes the sheet if one is up (the collapsed map cannot be
-        // used, so the navigator is at its root then), else collapses the map (plan, S3).
+        // used, so the navigator is at its root then), else collapses the map.
         override fun onBackPressedOnTaskRoot(id: Int) = cb {
             if (sheetOpen) {
                 log("cb onBackPressedOnTaskRoot $id -> close the sheet")
@@ -374,7 +372,7 @@ class CarHomeActivity : Activity() {
         // killed): put it back. If it runs outside, the server adopts its task.
         if (autoStarted) refillSlot("slot empty on resume")
         // Another navigator was chosen in the settings meanwhile: the car screen is not
-        // recreated on entering car mode any more (step 21), so the slot would keep the old
+        // recreated on entering car mode any more, so the slot would keep the old
         // one. Replace it (SystemUI removes the old task and starts the new one).
         if (autoStarted) switchNavigator()
     }
@@ -474,7 +472,7 @@ class CarHomeActivity : Activity() {
     private fun buildUi() {
         // While the curtain is up (entering, collapsing) the whole screen takes no touches:
         // intercepted here, not by the curtain view, which moves away while it lifts and
-        // would let the revealed band through (step 21).
+        // would let the revealed band through.
         root = object : FrameLayout(this) {
             private fun curtainUp() = ::curtain.isInitialized && curtain.visibility == View.VISIBLE
 
@@ -521,7 +519,7 @@ class CarHomeActivity : Activity() {
                 addView(catcher, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
                 addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> reportBounds("layout") }
             }
-        // The media card (step 18), Compose in a plain FrameLayout.
+        // The media card, Compose in a plain FrameLayout.
         val card = ComposeView(this).apply {
             setContent {
                 val state by media.state.collectAsState()
@@ -541,7 +539,7 @@ class CarHomeActivity : Activity() {
             }
         root.addView(slot)
         root.addView(panel)
-        // The all-apps screen over the map and the media card (step 19).
+        // The all-apps screen over the map and the media card.
         root.addView(
             ComposeView(this).apply {
                 setContent {
@@ -685,7 +683,7 @@ class CarHomeActivity : Activity() {
             showCurtain(false)
         }
         if (!toExpanded) {
-            // Collapsing (step 21, the user's choice): the whole screen goes dark, the map
+            // Collapsing: the whole screen goes dark, the map
             // is resized and the panel laid out unseen, then the curtain lifts as on
             // entering the car screen — no white flash, no blank screen.
             curtainAnimator?.cancel()
@@ -765,8 +763,8 @@ class CarHomeActivity : Activity() {
     private var downY = 0f
 
     /**
-     * The collapsed map only shows (plan, S2/S11): a tap expands it. A drag does nothing
-     * (the swipe to the apps sheet is gone since step 20: the carousel's tile opens it).
+     * The collapsed map only shows: a tap expands it. A drag does nothing
+     * (the carousel's tile opens the apps sheet).
      */
     private fun onSlotTouch(v: View, e: MotionEvent): Boolean {
         when (e.actionMasked) {
@@ -782,7 +780,7 @@ class CarHomeActivity : Activity() {
         return true
     }
 
-    // ---- all-apps screen (step 19) ----
+    // ---- all-apps screen ----
 
     // Every way the sheet moves comes here: off screen it stays closed, so its key-focus
     // window never appears over another app.
@@ -841,7 +839,7 @@ class CarHomeActivity : Activity() {
     /**
      * A tap in the sheet: the app opens full screen over the car screen and the sheet
      * closes; the navigator in the map slot is not started again — the sheet closes and
-     * the map expands (plan, S5).
+     * the map expands.
      */
     private fun launchFromSheet(app: AppEntry) {
         // The navigator in the slot is this user's; the same app in a work profile is
@@ -858,7 +856,7 @@ class CarHomeActivity : Activity() {
         catalog.launch(app)
     }
 
-    // ---- entering (step 20) ----
+    // ---- entering ----
 
     private var curtainAnimator: Animator? = null
     // Set in onStart: lift the curtain on the next resume.

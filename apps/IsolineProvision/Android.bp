@@ -7,7 +7,7 @@ package {
     default_applicable_licenses: ["Android-Apache-2.0"],
 }
 
-// No setup wizard (step 27): replaces LineageSetupWizard with a one-shot provisioner
+// No setup wizard: replaces LineageSetupWizard with a one-shot provisioner
 // without UI, like AOSP's Provision (which LineageSetupWizard also overrides, and Make
 // drops it even with the wizard overridden).
 android_app {

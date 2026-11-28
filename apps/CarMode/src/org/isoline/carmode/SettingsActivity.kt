@@ -26,10 +26,10 @@ import com.android.settingslib.widget.MainSwitchPreference
 import com.android.settingslib.widget.SelectorWithWidgetPreference
 
 /**
- * Car mode settings (step 15): from the app's icon in the apps list and from a long press
+ * Car mode settings: from the app's icon in the apps list and from a long press
  * on the tile. On/off, the navigator for the map slot (only one the user picks here goes
  * into the slot, see NavAppResolver), the car screen's orientation. The navigators are
- * rows with their icons and radio buttons right on the page (step 20).
+ * rows with their icons and radio buttons right on the page.
  */
 class SettingsActivity : CollapsingToolbarBaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
