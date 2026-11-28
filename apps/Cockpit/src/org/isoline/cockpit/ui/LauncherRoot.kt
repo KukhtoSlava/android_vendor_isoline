@@ -38,9 +38,9 @@ import kotlinx.coroutines.launch
 
 /**
  * Top-level launcher UI. The home screen (bare centered clock) is always present;
- * the app drawer slides up over it, and the Activity Launcher / Settings open over
- * everything. System Back peels back one layer at a time; the drawer also closes on
- * a swipe down.
+ * the app drawer slides up over it, the edge panel slides in from the left, and
+ * Settings opens over everything. System Back peels back one layer at a time; the
+ * drawer also closes on a swipe down.
  *
  * Uninstalls are confirmed in-app and then run **sequentially** — one system uninstall
  * dialog at a time — since firing several at once makes Android drop all but one.
@@ -54,8 +54,8 @@ fun LauncherRoot(viewModel: HomeViewModel, settings: LauncherSettings) {
     val isDarkTheme by viewModel.isDarkTheme.collectAsStateWithLifecycle()
 
     var drawerOpen by remember { mutableStateOf(false) }
-    var inspecting by remember { mutableStateOf<AppInfo?>(null) }
     var showSettings by remember { mutableStateOf(false) }
+    val edgePanel = remember { EdgePanelState() }
 
     // Uninstall flow: packages awaiting the confirm dialog, then the active queue.
     var pendingUninstall by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -92,14 +92,12 @@ fun LauncherRoot(viewModel: HomeViewModel, settings: LauncherSettings) {
 
     Box(modifier = Modifier.fillMaxSize()) {
         HomeScreen(
-            recentApps = recentApps,
             // Paint the bundled themed art while the toggle is on. The user takes
             // over by turning it off (Settings) or by setting their own wallpaper
             // from inside the launcher, which turns it off too.
             themeWallpaperEnabled = settings.autoThemeWallpaper,
             isDarkTheme = isDarkTheme,
             onOpenDrawer = { drawerOpen = true },
-            onLaunchApp = { viewModel.launch(it.packageName) },
         )
 
         AnimatedVisibility(
@@ -115,7 +113,6 @@ fun LauncherRoot(viewModel: HomeViewModel, settings: LauncherSettings) {
                 onLaunch = { viewModel.launch(it.packageName) },
                 onOpenAppInfo = { viewModel.openAppInfo(it.packageName) },
                 onCopyPackage = copyPackage,
-                onInspect = { inspecting = it },
                 onUninstall = { pendingUninstall = listOf(it.packageName) },
                 onOpenSettings = { showSettings = true },
                 onClose = { drawerOpen = false },
@@ -125,31 +122,15 @@ fun LauncherRoot(viewModel: HomeViewModel, settings: LauncherSettings) {
             )
         }
 
-        AnimatedVisibility(
-            visible = inspecting != null,
-            enter = fadeIn() + slideInVertically(initialOffsetY = { it / 4 }),
-            exit = fadeOut() + slideOutVertically(targetOffsetY = { it / 4 }),
-        ) {
-            inspecting?.let { app ->
-                ActivityLauncherScreen(
-                    app = app,
-                    loadDetails = { viewModel.inspectPackage(it) },
-                    onLaunchActivity = { pkg, cls -> viewModel.launchActivity(pkg, cls) },
-                    onShareApk = {
-                        scope.launch {
-                            if (!viewModel.shareApk(app.packageName)) {
-                                Toast.makeText(
-                                    context,
-                                    context.getString(R.string.inspector_export_apk_failed),
-                                    Toast.LENGTH_SHORT,
-                                ).show()
-                            }
-                        }
-                    },
-                    onBack = { inspecting = null },
-                )
-            }
-        }
+        // On the home screen only: the swipe is off while the drawer or settings
+        // are open.
+        EdgePanel(
+            state = edgePanel,
+            enabled = !showSettings && !drawerOpen,
+            apps = recentApps,
+            onLaunch = { viewModel.launch(it.packageName) },
+            onOpenDrawer = { drawerOpen = true },
+        )
 
         AnimatedVisibility(
             visible = showSettings,
@@ -221,8 +202,12 @@ fun LauncherRoot(viewModel: HomeViewModel, settings: LauncherSettings) {
         )
     }
 
-    // Back peels one layer at a time: settings → inspector → drawer → (stay on home).
+    // Back peels one layer at a time: settings → edge panel → drawer → (stay on home).
+    BackHandler(enabled = !showSettings && !edgePanel.isShown && drawerOpen) {
+        drawerOpen = false
+    }
+    BackHandler(enabled = !showSettings && edgePanel.isShown) {
+        scope.launch { edgePanel.close() }
+    }
     BackHandler(enabled = showSettings) { showSettings = false }
-    BackHandler(enabled = !showSettings && inspecting != null) { inspecting = null }
-    BackHandler(enabled = !showSettings && inspecting == null && drawerOpen) { drawerOpen = false }
 }

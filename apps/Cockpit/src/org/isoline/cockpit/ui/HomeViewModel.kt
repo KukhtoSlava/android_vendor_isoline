@@ -14,7 +14,6 @@ import org.isoline.cockpit.data.LauncherPreferences
 import org.isoline.cockpit.data.LauncherSettings
 import org.isoline.cockpit.data.WallpaperTheme
 import org.isoline.cockpit.data.LayoutMode
-import org.isoline.cockpit.data.PackageDetails
 import org.isoline.cockpit.data.SystemStats
 import org.isoline.cockpit.data.WidgetPlacement
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -66,10 +65,14 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             favorites.mapNotNull { pkg -> apps.firstOrNull { it.packageName == pkg } }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /** The 5 most recently launched apps, resolved to [AppInfo], most-recent first. */
+    /**
+     * The apps last launched from the launcher (drawer or edge panel), resolved to
+     * [AppInfo], most-recent first, up to 12 (LauncherPreferences). Shown in
+     * the edge panel.
+     */
     val recentApps: StateFlow<List<AppInfo>> =
         combine(_apps, preferences.recentApps) { apps, recents ->
-            recents.mapNotNull { pkg -> apps.firstOrNull { it.packageName == pkg } }.take(5)
+            recents.mapNotNull { pkg -> apps.firstOrNull { it.packageName == pkg } }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Appearance settings (grid, icon filter, theme). */
@@ -106,18 +109,10 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { preferences.toggleFavorite(packageName) }
     }
 
-    fun launchActivity(packageName: String, className: String): Boolean =
-        repository.launchActivity(packageName, className)
-
     fun openSettings(action: String): Boolean = repository.openSettings(action)
 
     /** Opens the OS "Default Home app" picker (see [AppRepository.openHomeSettings]). */
     fun openHomeSettings(): Boolean = repository.openHomeSettings()
-
-    suspend fun inspectPackage(packageName: String): PackageDetails? =
-        repository.inspectPackage(packageName)
-
-    suspend fun shareApk(packageName: String): Boolean = repository.shareApk(packageName)
 
     // --- Appearance settings ---
 

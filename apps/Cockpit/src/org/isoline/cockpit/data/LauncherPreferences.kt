@@ -159,7 +159,8 @@ class LauncherPreferences(context: Context) {
         val HIDDEN = stringSetPreferencesKey("hidden_apps")
         val FAVORITES = stringPreferencesKey("favorite_apps")
         val RECENT = stringPreferencesKey("recent_apps")
-        const val RECENT_CAP = 8
+        // Enough to fill the edge panel on a tall screen.
+        const val RECENT_CAP = 12
         val LAYOUT = stringPreferencesKey("layout_mode")
         val COLUMNS = intPreferencesKey("grid_columns")
         val ICON_SIZE = stringPreferencesKey("icon_size")

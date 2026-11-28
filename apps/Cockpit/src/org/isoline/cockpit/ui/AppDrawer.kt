@@ -84,7 +84,6 @@ fun AppDrawer(
     onLaunch: (AppInfo) -> Unit,
     onOpenAppInfo: (AppInfo) -> Unit,
     onCopyPackage: (AppInfo) -> Unit,
-    onInspect: (AppInfo) -> Unit,
     onUninstall: (AppInfo) -> Unit,
     onOpenSettings: () -> Unit,
     onClose: () -> Unit,
@@ -268,7 +267,6 @@ fun AppDrawer(
             onDismiss = { sheetApp = null },
             onOpenAppInfo = { onOpenAppInfo(app) },
             onCopyPackage = { onCopyPackage(app) },
-            onInspect = { onInspect(app) },
             onUninstall = { onUninstall(app) },
         )
     }

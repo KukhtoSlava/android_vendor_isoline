@@ -1,34 +1,20 @@
 package org.isoline.cockpit.ui
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Apps
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -38,7 +24,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.isoline.cockpit.R
-import org.isoline.cockpit.data.AppInfo
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -48,23 +33,18 @@ private const val SWIPE_THRESHOLD = 8f
 
 /**
  * The wallpaper-facing home screen. Deliberately bare: the clock (day of week +
- * date + time) sits about a third of the way down the screen. An empty-area swipe
- * up opens the app drawer, as does a tap on the bottom handle; a long-press on the
- * handle fans out a [RadialAppMenu] of the last few launched apps. Launcher
- * settings are reached from the gear in the drawer.
+ * date + time) sits about a third of the way down the screen. A swipe up opens
+ * the app drawer; the last launched apps and an "All apps" button are in the left
+ * edge panel ([EdgePanel]). Launcher settings are reached from the gear in the
+ * drawer.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(
-    recentApps: List<AppInfo>,
     themeWallpaperEnabled: Boolean,
     isDarkTheme: Boolean,
     onOpenDrawer: () -> Unit,
-    onLaunchApp: (AppInfo) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var radialOpen by remember { mutableStateOf(false) }
-
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -105,50 +85,6 @@ fun HomeScreen(
             Spacer(Modifier.weight(1f))
             Clock(isDark = isDarkTheme)
             Spacer(Modifier.weight(2f))
-        }
-
-        // Bottom app button: tap = open drawer, long-press = radial recents.
-        // Round (not oval) and theme-aware so it stays visible on a light wallpaper.
-        val onWallpaper = if (isDarkTheme) Color.White else Color(0xFF0F1418)
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
-                .padding(bottom = 20.dp)
-                .size(72.dp)
-                .combinedClickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onOpenDrawer,
-                    onLongClick = { if (recentApps.isNotEmpty()) radialOpen = true },
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .background(onWallpaper.copy(alpha = 0.16f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Apps,
-                    contentDescription = null,
-                    tint = onWallpaper,
-                    modifier = Modifier.size(24.dp),
-                )
-            }
-        }
-
-        if (radialOpen) {
-            RadialAppMenu(
-                items = recentApps,
-                onPick = { app ->
-                    radialOpen = false
-                    onLaunchApp(app)
-                },
-                onDismiss = { radialOpen = false },
-            )
         }
     }
 }

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Launch
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Info
@@ -31,8 +30,7 @@ import org.isoline.cockpit.R
 import org.isoline.cockpit.data.AppInfo
 
 /**
- * Long-press action sheet for a single app: info, copy package, inspect
- * activities and uninstall. Pin-to-dock, hide-from-drawer and multi-select were
+ * Long-press action sheet for a single app: info, copy package and uninstall. Pin-to-dock, hide-from-drawer and multi-select were
  * removed for Isoline - the drawer is a plain launch surface.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -42,7 +40,6 @@ fun AppActionSheet(
     onDismiss: () -> Unit,
     onOpenAppInfo: () -> Unit,
     onCopyPackage: () -> Unit,
-    onInspect: () -> Unit,
     onUninstall: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState()
@@ -75,9 +72,6 @@ fun AppActionSheet(
             }
             Action(Icons.Rounded.ContentCopy, stringResource(R.string.app_action_copy_package)) {
                 onCopyPackage(); onDismiss()
-            }
-            Action(Icons.AutoMirrored.Rounded.Launch, stringResource(R.string.app_action_inspect)) {
-                onInspect(); onDismiss()
             }
             if (!app.isSystem) {
                 Action(Icons.Rounded.Delete, stringResource(R.string.app_action_uninstall)) {
