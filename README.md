@@ -94,6 +94,14 @@ The preinstalled APKs (Organic Maps, Aurora Store) are not in git. Put them into
 
 A learning project with debug builds (`userdebug`, test keys). Use at your own risk.
 
+## License
+
+Copyright 2026 Slava Kukhto. Licensed under the [Apache License 2.0](LICENSE), the same
+licence as AOSP and LineageOS.
+
+Exceptions: `apps/Cockpit` is based on UmainLauncher and keeps its terms (see
+`apps/Cockpit/NOTICE.md`). The forks keep the licences of their upstream projects.
+
 ## Credits
 
 - [LineageOS](https://lineageos.org/), which everything is built on.
