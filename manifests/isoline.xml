@@ -25,7 +25,6 @@
            revision="isoline"
            groups="pdk-fs,sysui-studio,pdk-cw-tvc" />
 
-  <!-- Added in step 06: apps changed in steps 03 and 05. -->
   <remove-project name="LineageOS/android_packages_apps_ThemePicker" />
   <project path="packages/apps/ThemePicker"
            name="android_packages_apps_ThemePicker"
@@ -53,7 +52,6 @@
            remote="isoline"
            revision="isoline" />
 
-  <!-- Added in step 07: the brightness slider options are removed. -->
   <remove-project name="LineageOS/android_packages_apps_LineageParts" />
   <project path="packages/apps/LineageParts"
            name="android_packages_apps_LineageParts"
