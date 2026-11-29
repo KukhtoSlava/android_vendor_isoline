@@ -34,9 +34,44 @@ Devices: **OnePlus 8** (`instantnoodle`) and **Samsung Galaxy S9** (`starlte`).
   7 days), draws charts and warns about overheating. CPU load comes from `isoline_cpuload`,
   a small lazy C++ AIDL service with its own SELinux domain.
 - **Car mode.** A car screen with the navigation app embedded through a TaskView in
-  SystemUI, a media card, its own recents carousel and a quick settings tile.
+  SystemUI, a media card, its own recents carousel and a quick settings tile (see below).
 - **Less clutter.** No setup wizard and no OTA updater; Isoline branding instead of
   LineageOS in the UI. Organic Maps and Aurora Store come preinstalled.
+
+## Car mode
+
+The headline feature: the phone turns into a car head unit without Android Automotive or a
+projection app.
+
+<p>
+  <img src="screenshots/car-nav.png" width="640" alt="Car screen in landscape: navigation and media card">
+  <img src="screenshots/car-nav-portrait.png" width="152" alt="Car screen in portrait">
+</p>
+<p>
+  <img src="screenshots/car-nav-dark.png" width="640" alt="Car screen in landscape, dark theme">
+  <img src="screenshots/car-nav-portrait-dark.png" width="152" alt="Car screen in portrait, dark theme">
+</p>
+<p>
+  <img src="screenshots/car-apps.png" width="640" alt="Car mode all apps screen">
+  <img src="screenshots/car-settings.png" width="152" alt="Car mode settings">
+</p>
+
+- **Real Android car mode.** The "Car mode" tile in quick settings switches Android's own
+  car mode (`UiModeManager`) on and off; a long press opens the settings (the navigator and
+  the screen orientation). The car screen is started as the car dock, so Home leads back to
+  it while car mode is on.
+- **Navigation inside the screen.** The navigation app you pick in the car mode settings
+  (any app with an Android Auto navigation service, such as Organic Maps) runs in its own
+  task, embedded into the map area through a TaskView that a service in the SystemUI fork
+  hosts. The map takes two thirds of the screen; a tap expands it to the full screen.
+  Launching the navigator from anywhere else brings it back into the map area.
+- **Media card.** The side panel shows the active media session: cover, title, progress and
+  controls. With nothing played yet it offers to open the default music app.
+- **Built for driving.** A three-button navigation bar with its own icons, no status bar,
+  no notification bubbles, no split screen or picture-in-picture. Landscape, portrait or
+  automatic orientation, in the Isoline palette.
+- **Recents and apps.** The recents button opens a car-sized carousel (tap to switch, swipe
+  up to close an app); its last tile opens a full-screen list of all apps.
 
 ## Repository
 

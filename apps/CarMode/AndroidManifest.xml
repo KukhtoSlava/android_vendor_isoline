@@ -123,8 +123,8 @@
             </intent-filter>
         </activity>
 
-        <!-- The car mode tile: the user adds it in the shade editor. Not an active tile (step
-             22): SystemUI asks it for its state whenever the shade shows it; an active tile is
+        <!-- The car mode tile: the user adds it in the shade editor. Not an active tile:
+             SystemUI asks it for its state whenever the shade shows it; an active tile is
              only refreshed on request, and a dropped request left it showing car mode after
              car mode ended (the system's "driving app" notification). -->
         <service

@@ -26,8 +26,8 @@ import java.security.MessageDigest
  * navigation service (androidx.car.app.CarAppService with the NAVIGATION category, the rule
  * CarMapService in SystemUI enforces) is how navigators are found, not proof: any app can
  * declare such a filter. So nothing goes into the slot by discovery alone — an app that
- * declares the filter only becomes a candidate the user can pick (car mode settings, step
- * 15; until then the debug `start:<pkg>` command).
+ * declares the filter only becomes a candidate the user can pick (car mode settings, or the
+ * debug `start:<pkg>` command).
  */
 object NavAppResolver {
     private const val PREFS = "carmode"
