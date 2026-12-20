@@ -167,7 +167,8 @@ Isoline is not affiliated with or endorsed by Google. Android is a trademark of 
   uses; [Arch Linux ARM](https://archlinuxarm.org/), [PRoot](https://proot-me.github.io/)
   (Termux's fork), [Ghostty](https://ghostty.org/) and [Mesa](https://mesa3d.org/), which
   its Linux runs on.
-- [Organic Maps](https://organicmaps.app/) and [Firefox](https://www.firefox.com/), which
-  come with Isoline.
+- [Organic Maps](https://organicmaps.app/), the map on the Drive screenshot, and
+  [Firefox](https://www.firefox.com/); Isoline installs them when their APKs are in
+  `prebuilt/apps`.
 - The recent apps design is inspired by Ubuntu Touch
   ([Lomiri](https://gitlab.com/ubports/development/core/lomiri)).
