@@ -1,0 +1,29 @@
+//
+// Copyright (C) 2026 The Isoline Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// IsolineLauncher executes these from its native library directory, but fs_config gives
+// files under system_ext/app mode 0644. Android.mk installs them to system_ext/bin
+// (0755); these symlinks put them back where the app looks for them.
+
+install_symlink {
+    name: "IsolineLauncher-libproot.so-link",
+    system_ext_specific: true,
+    installed_location: "app/IsolineLauncher/lib/arm64/libproot.so",
+    symlink_target: "/system_ext/bin/isoline-launcher/libproot.so",
+}
+
+install_symlink {
+    name: "IsolineLauncher-libproot-loader.so-link",
+    system_ext_specific: true,
+    installed_location: "app/IsolineLauncher/lib/arm64/libproot-loader.so",
+    symlink_target: "/system_ext/bin/isoline-launcher/libproot-loader.so",
+}
+
+install_symlink {
+    name: "IsolineLauncher-libfastpath.so-link",
+    system_ext_specific: true,
+    installed_location: "app/IsolineLauncher/lib/arm64/libfastpath.so",
+    symlink_target: "/system_ext/bin/isoline-launcher/libfastpath.so",
+}
