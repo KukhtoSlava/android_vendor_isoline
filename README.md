@@ -7,15 +7,9 @@ and the build system.
 Devices: **OnePlus 8** (`instantnoodle`) and **Samsung Galaxy S9** (`starlte`).
 
 <p>
-  <img src="screenshots/home.png" width="200" alt="Home screen">
-  <img src="screenshots/panel.png" width="200" alt="Left edge app panel">
+  <img src="screenshots/launcher.png" width="200" alt="Home screen: Isoline Launcher">
   <img src="screenshots/overview.png" width="200" alt="Recent apps">
   <img src="screenshots/qs.png" width="200" alt="Quick settings">
-</p>
-<p>
-  <img src="screenshots/home-dark.png" width="200" alt="Home screen, dark theme">
-  <img src="screenshots/panel-dark.png" width="200" alt="Left edge app panel, dark theme">
-  <img src="screenshots/qs-dark.png" width="200" alt="Quick settings, dark theme">
   <img src="screenshots/monitor.png" width="200" alt="Device monitor">
 </p>
 
@@ -23,9 +17,18 @@ Devices: **OnePlus 8** (`instantnoodle`) and **Samsung Galaxy S9** (`starlte`).
 
 - **Theme.** A fixed palette instead of Monet: white and pink in light mode, black and lime
   in dark mode. Custom wallpapers and a contour-line boot animation.
-- **Cockpit launcher** (Jetpack Compose). It runs inside Launcher3 Quickstep, so gestures
-  and recents stay the system ones. A swipe from the left edge slides out an Ubuntu Touch
-  style panel with recently used apps and an "All apps" button.
+- **Isoline Launcher**, a fork of [Omalauncher](https://github.com/SimonSchubert/omalauncher).
+  The home screen with themes and OWL widgets, and an Arch Linux ARM system under proot,
+  without root: the launcher is its Wayland compositor, so every Linux window is its own
+  Android task. The bar at the bottom opens apps and sends prompts to coding agents
+  (Claude Code, Codex and others) that run in Linux; hold the mic to speak. Gestures, the
+  taskbar and Recents stay Launcher3 Quickstep's.
+- **Isoline Bridge.** What Linux and the agents may ask of Android beyond the launcher's
+  own permissions (media sessions, precise location, usage, settings, contacts, texts,
+  calls) goes through a small privileged app in a uid of its own. Sensitive requests show
+  a confirmation with the actual data first.
+- **Voice input** on the device: the launcher's speech recognition uses GigaAM v4
+  (Russian and English) with Silero VAD, shipped in the image.
 - **Recent apps** in the style of the Ubuntu Touch spread: cards turned in 3D, overlapping
   each other.
 - **Quick settings.** Custom tiles, a brightness slider and a "Device pulse" card with live
@@ -33,45 +36,11 @@ Devices: **OnePlus 8** (`instantnoodle`) and **Samsung Galaxy S9** (`starlte`).
 - **Device monitor.** An app that samples temperature and load in the background (SQLite,
   7 days), draws charts and warns about overheating. CPU load comes from `isoline_cpuload`,
   a small lazy C++ AIDL service with its own SELinux domain.
-- **Car mode.** A car screen with the navigation app embedded through a TaskView in
-  SystemUI, a media card, its own recents carousel and a quick settings tile (see below).
+- **Isoline Drive**, the driving mode: a launcher for the road with a map, music and quick
+  controls. It is a fork of [DroidCar](https://github.com/ezn24/DroidCar).
 - **Less clutter.** No setup wizard and no OTA updater; Isoline branding instead of
-  LineageOS in the UI. Organic Maps and Aurora Store come preinstalled.
-
-## Car mode
-
-The headline feature: the phone turns into a car head unit without Android Automotive or a
-projection app.
-
-<p>
-  <img src="screenshots/car-nav.png" width="640" alt="Car screen in landscape: navigation and media card">
-  <img src="screenshots/car-nav-portrait.png" width="152" alt="Car screen in portrait">
-</p>
-<p>
-  <img src="screenshots/car-nav-dark.png" width="640" alt="Car screen in landscape, dark theme">
-  <img src="screenshots/car-nav-portrait-dark.png" width="152" alt="Car screen in portrait, dark theme">
-</p>
-<p>
-  <img src="screenshots/car-apps.png" width="640" alt="Car mode all apps screen">
-  <img src="screenshots/car-settings.png" width="152" alt="Car mode settings">
-</p>
-
-- **Real Android car mode.** The "Car mode" tile in quick settings switches Android's own
-  car mode (`UiModeManager`) on and off; a long press opens the settings (the navigator and
-  the screen orientation). The car screen is started as the car dock, so Home leads back to
-  it while car mode is on.
-- **Navigation inside the screen.** The navigation app you pick in the car mode settings
-  (any app with an Android Auto navigation service, such as Organic Maps) runs in its own
-  task, embedded into the map area through a TaskView that a service in the SystemUI fork
-  hosts. The map takes two thirds of the screen; a tap expands it to the full screen.
-  Launching the navigator from anywhere else brings it back into the map area.
-- **Media card.** The side panel shows the active media session: cover, title, progress and
-  controls. With nothing played yet it offers to open the default music app.
-- **Built for driving.** A three-button navigation bar with its own icons, no status bar,
-  no notification bubbles, no split screen or picture-in-picture. Landscape, portrait or
-  automatic orientation, in the Isoline palette.
-- **Recents and apps.** The recents button opens a car-sized carousel (tap to switch, swipe
-  up to close an app); its last tile opens a full-screen list of all apps.
+  LineageOS in the UI. Firefox (the default browser) and Organic Maps come preinstalled when
+  their APKs are present.
 
 ## Repository
 
@@ -79,16 +48,18 @@ projection app.
 vendor/isoline/
 ├── products/        # lineage_isoline_instantnoodle, lineage_isoline_starlte
 ├── config/          # common product configuration and the theme
-├── apps/            # Cockpit, IsolineMonitor, CarMode, IsolineProvision
-├── overlay/         # RROs: palette, wallpapers, branding, car mode, no OTA
+├── apps/            # IsolineBridge, IsolineMonitor, IsolineProvision;
+│                    # IsolineLauncher is checked out here from its own repo
+├── overlay/         # RROs: palette, wallpapers, branding, browser, car dock, no OTA
 ├── cpuload/         # C++ CPU load service
 ├── monitor/         # device monitor AIDL
-├── carmode/         # car mode AIDL
+├── shell/           # isoline_shelld, the shell service behind the bridge
+├── rootdir/         # init scripts
 ├── sepolicy/        # SELinux policy
 ├── permissions/     # privapp and default permissions
 ├── bootanimation/   # boot animation and its generator
 ├── branding/        # branding overlay generator
-├── prebuilt/        # preinstalled apps
+├── prebuilt/        # preinstalled apps, the launcher and Drive APKs, the speech model
 └── manifests/       # local manifest with the forks
 ```
 
@@ -122,8 +93,37 @@ m bacon
 
 Output: `out/target/product/<device>/lineage-24.0-<date>-UNOFFICIAL-isoline_<device>.zip`.
 
-The preinstalled APKs (Organic Maps, Aurora Store) are not in git. Put them into
-`prebuilt/apps/` by hand; without them the build simply leaves these apps out.
+Some parts are not in git and have to be in place before `m bacon`:
+
+- **The launcher.** Isoline Launcher is a separate repository,
+  [isoline-launcher](https://github.com/KukhtoSlava/isoline-launcher), a fork of Omalauncher.
+  Without its APK the build stops, because the image would have no home screen.
+
+  ```bash
+  git clone https://github.com/KukhtoSlava/isoline-launcher vendor/isoline/apps/IsolineLauncher
+  cd vendor/isoline/apps/IsolineLauncher
+  scripts/fetch-proot.sh && scripts/fetch-ghostty-vt.sh && scripts/fetch-sherpa.sh
+  cd - && vendor/isoline/prebuilt/launcher/build-apk.sh
+  ```
+
+  It needs JDK 17+ and the Android SDK with the NDK and CMake (`sdk.dir` in
+  `local.properties` or `ANDROID_HOME`). The APK is signed with your own key:
+  `apps/IsolineLauncher/keystore.properties` names it (`storeFile`, `storePassword`,
+  `keyAlias`, `keyPassword`; make one with `keytool -genkeypair`).
+- **Isoline Drive.** It is built from its own repository in `vendor/isoline-drive` (not
+  published yet) by `prebuilt/drive/build-apk.sh`. The build stops without its APK.
+- **The speech model.** Run `prebuilt/speech/fetch.sh`; it downloads the model and checks
+  its checksums. The build stops without it.
+- **Third-party APKs.** Put them into `prebuilt/apps/` by hand; without them the build
+  simply leaves these apps out.
+
+  | File | Where from |
+  | --- | --- |
+  | `Firefox.apk` | the latest stable Firefox for Android, arm64-v8a, from [archive.mozilla.org](https://archive.mozilla.org/pub/fenix/releases/), unmodified |
+  | `OrganicMaps.apk` | the latest [Organic Maps release](https://github.com/organicmaps/organicmaps/releases) on GitHub (`web` flavour) |
+
+Isoline has no Google apps. Flash a GApps package after the ROM if you need them: Firefox
+takes its updates from Google Play.
 
 ## Status
 
@@ -131,16 +131,40 @@ A learning project with debug builds (`userdebug`, test keys). Use at your own r
 
 ## License
 
-Copyright 2026 Slava Kukhto. Licensed under the [Apache License 2.0](LICENSE), the same
-licence as AOSP and LineageOS.
+Copyright 2026 Slava Kukhto. The files written for Isoline are licensed under the
+[Apache License 2.0](LICENSE), except:
 
-Exceptions: `apps/Cockpit` is based on UmainLauncher and keeps its terms (see
-`apps/Cockpit/NOTICE.md`). The forks keep the licences of their upstream projects.
+- Isoline Launcher, in its own repository, is a fork of Omalauncher and keeps its MIT
+  licence; the components it ships are listed in its `THIRD_PARTY.md` and in its settings.
+- Isoline Drive, in its own repository, is a fork of DroidCar and keeps its GNU GPL v3
+  licence and notices.
+- The forks keep the licences of their upstream projects.
+
+What the image carries from others, besides LineageOS:
+
+- Firefox, MPL 2.0, an unmodified official build by Mozilla. Firefox is a trademark of the
+  Mozilla Foundation.
+- Organic Maps, Apache 2.0; its licences are inside the app.
+- The speech models GigaAM v4 and Silero VAD, MIT (`prebuilt/speech/NOTICE`, installed with
+  them).
+- Isoline Drive, GPL v3, built from its own repository.
+
+Isoline is not affiliated with or endorsed by Google. Android is a trademark of Google LLC.
 
 ## Credits
 
 - [LineageOS](https://lineageos.org/), which everything is built on.
-- Cockpit started as a fork of [UmainLauncher](https://github.com/jacksonfdam/UmainLauncher)
-  (see `apps/Cockpit/NOTICE.md`).
-- The app panel and the recent apps design are inspired by Ubuntu Touch
+- [Omalauncher](https://github.com/SimonSchubert/omalauncher) by Simon Schubert, which
+  Isoline Launcher is built on.
+- [DroidCar](https://github.com/ezn24/DroidCar) by ezn24, which Isoline Drive is built on.
+- [GigaAM](https://github.com/salute-developers/GigaAM),
+  [Silero VAD](https://github.com/snakers4/silero-vad) and
+  [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) for speech recognition.
+- [Omarchy](https://omarchy.org/) by David Heinemeier Hansson, whose themes the launcher
+  uses; [Arch Linux ARM](https://archlinuxarm.org/), [PRoot](https://proot-me.github.io/)
+  (Termux's fork), [Ghostty](https://ghostty.org/) and [Mesa](https://mesa3d.org/), which
+  its Linux runs on.
+- [Organic Maps](https://organicmaps.app/) and [Firefox](https://www.firefox.com/), which
+  come with Isoline.
+- The recent apps design is inspired by Ubuntu Touch
   ([Lomiri](https://gitlab.com/ubports/development/core/lomiri)).
