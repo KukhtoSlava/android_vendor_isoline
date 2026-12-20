@@ -2,6 +2,16 @@ __pycache__/
 .generate.lock
 # Third-party APKs, put by hand
 /prebuilt/apps/*.apk
+# The speech model, fetched by prebuilt/speech/fetch.sh
+/prebuilt/speech/*.onnx
+/prebuilt/speech/*.part
+/prebuilt/speech/giga-am-v4-ru-en-punct/
+# The launcher: its own repo (a fork of Omalauncher) and the APK build-apk.sh makes from it
+/apps/IsolineLauncher/
+/prebuilt/launcher/*.apk
+
+# Isoline Drive: its own GPL-3.0 repo, built by prebuilt/drive/build-apk.sh
+/prebuilt/drive/*.apk
 
 # Private notes: the step log and design docs
 /docs/
