@@ -1,0 +1,10 @@
+//
+// Copyright (C) 2026 The Isoline Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// Firefox is the browser role's default holder on a fresh install.
+runtime_resource_overlay {
+    name: "IsolineBrowserOverlay",
+    product_specific: true,
+}
