@@ -1,10 +1,9 @@
 # Isoline wallpapers.
 #
 # The dark/lime one ships as the framework default via IsolineWallpaperOverlay
-# (RRO). Cockpit (apps/Cockpit) applies both, following the system theme, so
-# they are not copied anywhere else: WallpaperPicker would not list files on
-# /product anyway. wallpapers/ keeps the full-size sources made by
-# generate_wallpapers.py.
+# (RRO). The light/pink one is not installed: nothing switches wallpapers with
+# the theme since Cockpit left the build. wallpapers/ keeps the full-size
+# sources of both, made by generate_wallpapers.py.
 
 PRODUCT_PACKAGES += \
     IsolineWallpaperOverlay

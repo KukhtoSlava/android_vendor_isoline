@@ -6,8 +6,8 @@
 // used when no user wallpaper is set / after a reset) with the Isoline acid
 // wallpaper. Static RRO on "android".
 //
-// Both variants (dark/lime and light/pink) are bundled in Cockpit, which sets
-// the one matching the theme while the wallpaper is ours.
+// The light/pink variant is in wallpapers/ only: nothing switches wallpapers
+// with the theme since Cockpit left the build.
 //
 
 runtime_resource_overlay {
