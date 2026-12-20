@@ -12,6 +12,9 @@ Devices: **OnePlus 8** (`instantnoodle`) and **Samsung Galaxy S9** (`starlte`).
   <img src="screenshots/qs.png" width="200" alt="Quick settings">
   <img src="screenshots/monitor.png" width="200" alt="Device monitor">
 </p>
+<p>
+  <img src="screenshots/drive.png" width="820" alt="Isoline Drive: map and music">
+</p>
 
 ## Features
 
