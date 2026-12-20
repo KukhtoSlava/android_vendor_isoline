@@ -1,0 +1,7 @@
+# OnePlus 8: the Qualcomm sensor registry on persist can end up as files without an SELinux label
+# (seen as unlabeled), and sscrpcd then can't read it: Android has no sensors at all, so no deep Doze,
+# auto-rotate, proximity or auto-brightness. The device's restorecon_recursive of persist skips them,
+# as the directories' stored file_contexts hash still matches; --force relabels the files every boot,
+# after persist is mounted (on fs) and before sscrpcd starts (class early_hal, on late-fs).
+on post-fs
+    restorecon_recursive --force /mnt/vendor/persist/sensors

@@ -13,3 +13,7 @@ $(call inherit-product, device/oneplus/instantnoodle/lineage_instantnoodle.mk)
 $(call inherit-product, vendor/isoline/config/isoline.mk)
 
 PRODUCT_NAME := lineage_isoline_instantnoodle
+
+# Relabels the Qualcomm sensor registry on persist at boot (see the file).
+PRODUCT_COPY_FILES += \
+    vendor/isoline/rootdir/init.isoline.sensors.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.isoline.sensors.rc
