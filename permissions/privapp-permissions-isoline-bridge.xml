@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+
+     Isoline bridge. Without this allowlist system_server refuses to boot
+     ("Signature|privileged permissions not in privileged permission allowlist").
+-->
+<permissions>
+    <privapp-permissions package="org.isoline.bridge">
+        <!-- media: the active media sessions without notification access. -->
+        <permission name="android.permission.MEDIA_CONTENT_CONTROL" />
+        <!-- launch and the confirmation window, started while in the background. -->
+        <permission name="android.permission.START_ACTIVITIES_FROM_BACKGROUND" />
+        <!-- usage, dump, settings put and app: each asks the user first. -->
+        <permission name="android.permission.PACKAGE_USAGE_STATS" />
+        <permission name="android.permission.DUMP" />
+        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+        <permission name="android.permission.CHANGE_COMPONENT_ENABLED_STATE" />
+        <permission name="android.permission.MODIFY_DAY_NIGHT_MODE" />
+    </privapp-permissions>
+</permissions>

@@ -1,0 +1,13 @@
+# Isoline shell service: init runs it in the shell domain (seclabel), as adbd does for adb shell.
+
+# Executable type: the shell domain's entry through this file only.
+type isoline_shelld_exec, system_file_type, exec_type, file_type;
+allow init isoline_shelld_exec:file r_file_perms;
+allow init isoline_shelld_exec:file execute;
+allow init shell:process transition;
+allow shell isoline_shelld_exec:file { entrypoint rx_file_perms };
+
+# Its socket, /dev/socket/isoline_shell; the service also checks that the caller is the bridge.
+type isoline_shell_socket, file_type, coredomain_socket, mlstrustedobject;
+allow priv_app isoline_shell_socket:sock_file write;
+allow priv_app shell:unix_stream_socket connectto;

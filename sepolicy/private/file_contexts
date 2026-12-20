@@ -1,1 +1,3 @@
 /(system_ext|system/system_ext)/bin/isoline_cpuload             u:object_r:isoline_cpuload_exec:s0
+/(system_ext|system/system_ext)/bin/isoline_shelld             u:object_r:isoline_shelld_exec:s0
+/dev/socket/isoline_shell                                     u:object_r:isoline_shell_socket:s0

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">Isoline-Brücke</string>
+    <string name="confirm_title">Linux bittet um Zugriff</string>
+    <string name="confirm_message">Linux im Isoline Launcher (der Agent oder ein Skript) möchte %1$s.</string>
+    <string name="confirm_once">Einmal erlauben</string>
+    <string name="confirm_always">Immer</string>
+    <string name="confirm_deny">Ablehnen</string>
+    <string name="what_setting">die Einstellung %1$s lesen</string>
+    <string name="what_intent">%1$s in %2$s öffnen</string>
+    <string name="what_location">deinen genauen Standort lesen</string>
+    <string name="what_usage">lesen, welche Apps du in den letzten %1$d Stunden wie lange benutzt hast</string>
+    <string name="what_dump">den Systembericht %1$s lesen (er kann Apps und Konten nennen)</string>
+    <string name="what_calendar">deinen Kalender für die nächsten %1$d Tage lesen</string>
+    <string name="what_contacts_all">deine Kontakte lesen</string>
+    <string name="what_contacts">„%1$s“ in deinen Kontakten suchen</string>
+    <string name="what_sms_list">deine letzten %1$d SMS lesen</string>
+    <string name="what_sms_list_from">deine letzten %1$d SMS mit %2$s lesen</string>
+    <string name="what_sms_send">eine SMS an %1$s senden: „%2$s“ (%3$d SMS)</string>
+    <string name="what_calls">deine letzten %1$d Anrufe lesen</string>
+    <string name="what_call">%1$s anrufen</string>
+    <string name="what_theme">das Design des Telefons auf %1$s umstellen</string>
+    <string name="what_sh_read">auf dem Handy lesen: %1$s</string>
+    <string name="what_sh">auf dem Handy ausführen (kann etwas ändern): %1$s</string>
+    <string name="what_setting_put">die Einstellung %1$s von %2$s auf %3$s ändern</string>
+    <string name="what_app_disable">die App %1$s (%2$s) ausschalten</string>
+    <string name="what_app_enable">die App %1$s (%2$s) einschalten</string>
+</resources>

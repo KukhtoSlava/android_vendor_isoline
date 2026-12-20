@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">Isoline köprüsü</string>
+    <string name="confirm_title">Linux erişim istiyor</string>
+    <string name="confirm_message">Isoline Launcher’daki Linux (ajan ya da bir betik) şunu istiyor: %1$s.</string>
+    <string name="confirm_once">Bir kez</string>
+    <string name="confirm_always">Her zaman</string>
+    <string name="confirm_deny">Reddet</string>
+    <string name="what_setting">%1$s ayarını okumak</string>
+    <string name="what_intent">%1$s öğesini %2$s ile açmak</string>
+    <string name="what_location">tam konumunuzu okumak</string>
+    <string name="what_usage">son %1$d saatte hangi uygulamaları ne kadar kullandığınızı okumak</string>
+    <string name="what_dump">%1$s sistem raporunu okumak (uygulama ve hesap adları içerebilir)</string>
+    <string name="what_calendar">önümüzdeki %1$d günün takvimini okumak</string>
+    <string name="what_contacts_all">kişilerini okumak</string>
+    <string name="what_contacts">kişilerinde “%1$s” aramak</string>
+    <string name="what_sms_list">son %1$d SMS\'ini okumak</string>
+    <string name="what_sms_list_from">%2$s ile son %1$d SMS\'ini okumak</string>
+    <string name="what_sms_send">%1$s numarasına SMS göndermek: “%2$s” (%3$d SMS)</string>
+    <string name="what_calls">son %1$d aramanı okumak</string>
+    <string name="what_call">%1$s numarasını aramak</string>
+    <string name="what_theme">telefonun temasını %1$s olarak değiştirmek</string>
+    <string name="what_sh_read">telefonda okumak: %1$s</string>
+    <string name="what_sh">telefonda çalıştırmak (bir şeyleri değiştirebilir): %1$s</string>
+    <string name="what_setting_put">%1$s ayarını %2$s değerinden %3$s değerine değiştirmek</string>
+    <string name="what_app_disable">%1$s (%2$s) uygulamasını kapatmak</string>
+    <string name="what_app_enable">%1$s (%2$s) uygulamasını açmak</string>
+</resources>

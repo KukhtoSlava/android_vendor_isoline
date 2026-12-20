@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">Мост Isoline</string>
+    <string name="confirm_title">Linux просит доступ</string>
+    <string name="confirm_message">Linux в Isoline Launcher (агент или скрипт) просит %1$s.</string>
+    <string name="confirm_once">Один раз</string>
+    <string name="confirm_always">Всегда</string>
+    <string name="confirm_deny">Запретить</string>
+    <string name="what_setting">прочитать настройку %1$s</string>
+    <string name="what_intent">открыть %1$s в «%2$s»</string>
+    <string name="what_location">узнать ваше точное местоположение</string>
+    <string name="what_usage">узнать, какими приложениями вы пользовались за последние %1$d ч и сколько</string>
+    <string name="what_dump">прочитать системный отчёт %1$s (в нём могут быть названия приложений и аккаунтов)</string>
+    <string name="what_calendar">прочитать календарь на %1$d дн. вперёд</string>
+    <string name="what_contacts_all">прочитать контакты</string>
+    <string name="what_contacts">найти «%1$s» в контактах</string>
+    <string name="what_sms_list">прочитать последние SMS (%1$d)</string>
+    <string name="what_sms_list_from">прочитать последние SMS (%1$d) с %2$s</string>
+    <string name="what_sms_send">отправить SMS на %1$s: «%2$s» (%3$d SMS)</string>
+    <string name="what_calls">прочитать последние звонки (%1$d)</string>
+    <string name="what_call">позвонить %1$s</string>
+    <string name="what_theme">переключить тему телефона на «%1$s»</string>
+    <string name="what_sh_read">прочитать на телефоне: %1$s</string>
+    <string name="what_sh">выполнить на телефоне (может что-то изменить): %1$s</string>
+    <string name="what_setting_put">изменить настройку %1$s с %2$s на %3$s</string>
+    <string name="what_app_disable">отключить приложение «%1$s» (%2$s)</string>
+    <string name="what_app_enable">включить приложение «%1$s» (%2$s)</string>
+</resources>

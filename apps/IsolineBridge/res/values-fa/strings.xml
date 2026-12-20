@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">پل Isoline</string>
+    <string name="confirm_title">Linux درخواست دسترسی دارد</string>
+    <string name="confirm_message">Linux در Isoline Launcher (عامل یا یک اسکریپت) می‌خواهد %1$s.</string>
+    <string name="confirm_once">یک بار</string>
+    <string name="confirm_always">همیشه</string>
+    <string name="confirm_deny">رد</string>
+    <string name="what_setting">تنظیم %1$s را بخواند</string>
+    <string name="what_intent">%1$s را در %2$s باز کند</string>
+    <string name="what_location">خواندن موقعیت دقیق شما</string>
+    <string name="what_usage">خواندن اینکه در %1$d ساعت گذشته از کدام برنامه‌ها و چه مدت استفاده کرده‌اید</string>
+    <string name="what_dump">خواندن گزارش سیستم %1$s (ممکن است نام برنامه‌ها و حساب‌ها را داشته باشد)</string>
+    <string name="what_calendar">خواندن تقویم برای %1$d روز آینده</string>
+    <string name="what_contacts_all">خواندن مخاطبان</string>
+    <string name="what_contacts">جستجوی «%1$s» در مخاطبان</string>
+    <string name="what_sms_list">خواندن %1$d پیامک آخر</string>
+    <string name="what_sms_list_from">خواندن %1$d پیامک آخر با %2$s</string>
+    <string name="what_sms_send">فرستادن پیامک به %1$s: «%2$s» (%3$d SMS)</string>
+    <string name="what_calls">خواندن %1$d تماس آخر</string>
+    <string name="what_call">تماس با %1$s</string>
+    <string name="what_theme">تغییر پوستهٔ تلفن به %1$s</string>
+    <string name="what_sh_read">خواندن روی گوشی: %1$s</string>
+    <string name="what_sh">اجرا روی گوشی (ممکن است چیزی را تغییر دهد): %1$s</string>
+    <string name="what_setting_put">تغییر تنظیم %1$s از %2$s به %3$s</string>
+    <string name="what_app_disable">خاموش کردن برنامه %1$s (%2$s)</string>
+    <string name="what_app_enable">روشن کردن برنامه %1$s (%2$s)</string>
+</resources>

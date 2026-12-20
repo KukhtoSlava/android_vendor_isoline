@@ -1,0 +1,10 @@
+# Isoline shell service. It runs in the shell domain with adb shell's groups (adbd's list), and
+# takes requests only from the Isoline bridge over /dev/socket/isoline_shell.
+service isoline_shelld /system_ext/bin/isoline_shelld
+    class main
+    user shell
+    group shell adb log input inet net_bt net_bt_admin sdcard_r sdcard_rw net_bw_stats readproc uhid ext_data_rw ext_obb_rw readtracefs
+    seclabel u:r:shell:s0
+    socket isoline_shell stream 0666 shell shell
+    setenv HOME /data/local/tmp
+    setenv TMPDIR /data/local/tmp

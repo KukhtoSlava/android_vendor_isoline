@@ -1,0 +1,27 @@
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+// Isoline bridge: what Linux in IsolineLauncher may ask of Android beyond the launcher's own
+// permissions. A separate uid, so a process in the launcher's Linux holds none of this; each
+// request comes through the launcher and passes the gatekeeper, which asks the user for the
+// sensitive ones in this app's own window.
+android_app {
+    name: "IsolineBridge",
+
+    srcs: ["src/**/*.kt"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+
+    sdk_version: "current",
+    privileged: true,
+    system_ext_specific: true,
+
+    static_libs: ["kotlin-stdlib"],
+
+    required: [
+        "privapp-permissions-isoline-bridge.xml",
+        "default-permissions-isoline-bridge.xml",
+        "isoline_shelld",
+    ],
+}

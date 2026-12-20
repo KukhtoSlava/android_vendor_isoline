@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">جسر Isoline</string>
+    <string name="confirm_title">يطلب Linux إذنًا</string>
+    <string name="confirm_message">يطلب Linux في Isoline Launcher (الوكيل أو برنامج نصي) أن %1$s.</string>
+    <string name="confirm_once">مرة واحدة</string>
+    <string name="confirm_always">دائمًا</string>
+    <string name="confirm_deny">رفض</string>
+    <string name="what_setting">يقرأ الإعداد %1$s</string>
+    <string name="what_intent">يفتح %1$s في %2$s</string>
+    <string name="what_location">قراءة موقعك الدقيق</string>
+    <string name="what_usage">قراءة التطبيقات التي استخدمتها في آخر %1$d ساعة ومدة استخدامها</string>
+    <string name="what_dump">قراءة تقرير النظام %1$s (قد يذكر تطبيقات وحسابات)</string>
+    <string name="what_calendar">قراءة تقويمك للأيام الـ %1$d القادمة</string>
+    <string name="what_contacts_all">قراءة جهات الاتصال</string>
+    <string name="what_contacts">البحث عن «%1$s» في جهات الاتصال</string>
+    <string name="what_sms_list">قراءة آخر %1$d رسائل نصية</string>
+    <string name="what_sms_list_from">قراءة آخر %1$d رسائل نصية مع %2$s</string>
+    <string name="what_sms_send">إرسال رسالة نصية إلى %1$s: «%2$s» (%3$d SMS)</string>
+    <string name="what_calls">قراءة آخر %1$d مكالمات</string>
+    <string name="what_call">الاتصال بـ %1$s</string>
+    <string name="what_theme">تبديل سمة الهاتف إلى %1$s</string>
+    <string name="what_sh_read">القراءة على الهاتف: %1$s</string>
+    <string name="what_sh">التشغيل على الهاتف (قد يغيّر أشياء): %1$s</string>
+    <string name="what_setting_put">تغيير الإعداد %1$s من %2$s إلى %3$s</string>
+    <string name="what_app_disable">إيقاف التطبيق %1$s (%2$s)</string>
+    <string name="what_app_enable">تشغيل التطبيق %1$s (%2$s)</string>
+</resources>

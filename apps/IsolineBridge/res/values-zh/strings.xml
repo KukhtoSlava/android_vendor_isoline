@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">Isoline 桥接</string>
+    <string name="confirm_title">Linux 请求访问</string>
+    <string name="confirm_message">Isoline Launcher 中的 Linux(代理或脚本)请求%1$s。</string>
+    <string name="confirm_once">仅此一次</string>
+    <string name="confirm_always">始终允许</string>
+    <string name="confirm_deny">拒绝</string>
+    <string name="what_setting">读取设置 %1$s</string>
+    <string name="what_intent">在%2$s中打开 %1$s</string>
+    <string name="what_location">读取您的精确位置</string>
+    <string name="what_usage">读取您在过去 %1$d 小时内使用了哪些应用以及使用时长</string>
+    <string name="what_dump">读取系统报告 %1$s（其中可能包含应用和账号名称）</string>
+    <string name="what_calendar">读取未来 %1$d 天的日历</string>
+    <string name="what_contacts_all">读取联系人</string>
+    <string name="what_contacts">在联系人中查找“%1$s”</string>
+    <string name="what_sms_list">读取最近 %1$d 条短信</string>
+    <string name="what_sms_list_from">读取与 %2$s 的最近 %1$d 条短信</string>
+    <string name="what_sms_send">向 %1$s 发送短信：“%2$s” (%3$d SMS)</string>
+    <string name="what_calls">读取最近 %1$d 条通话记录</string>
+    <string name="what_call">拨打 %1$s</string>
+    <string name="what_theme">将手机主题切换为 %1$s</string>
+    <string name="what_sh_read">在手机上读取：%1$s</string>
+    <string name="what_sh">在手机上运行（可能会更改内容）：%1$s</string>
+    <string name="what_setting_put">将设置 %1$s 从 %2$s 改为 %3$s</string>
+    <string name="what_app_disable">停用应用 %1$s（%2$s）</string>
+    <string name="what_app_enable">启用应用 %1$s（%2$s）</string>
+</resources>

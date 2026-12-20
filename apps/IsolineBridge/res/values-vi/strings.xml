@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">Cầu nối Isoline</string>
+    <string name="confirm_title">Linux yêu cầu quyền truy cập</string>
+    <string name="confirm_message">Linux trong Isoline Launcher (tác nhân hoặc một tập lệnh) yêu cầu %1$s.</string>
+    <string name="confirm_once">Một lần</string>
+    <string name="confirm_always">Luôn luôn</string>
+    <string name="confirm_deny">Từ chối</string>
+    <string name="what_setting">đọc cài đặt %1$s</string>
+    <string name="what_intent">mở %1$s trong %2$s</string>
+    <string name="what_location">đọc vị trí chính xác của bạn</string>
+    <string name="what_usage">đọc bạn đã dùng ứng dụng nào trong %1$d giờ qua và bao lâu</string>
+    <string name="what_dump">đọc báo cáo hệ thống %1$s (có thể nêu tên ứng dụng và tài khoản)</string>
+    <string name="what_calendar">đọc lịch của %1$d ngày tới</string>
+    <string name="what_contacts_all">đọc danh bạ</string>
+    <string name="what_contacts">tìm “%1$s” trong danh bạ</string>
+    <string name="what_sms_list">đọc %1$d tin nhắn SMS gần nhất</string>
+    <string name="what_sms_list_from">đọc %1$d tin nhắn SMS gần nhất với %2$s</string>
+    <string name="what_sms_send">gửi SMS tới %1$s: “%2$s” (%3$d SMS)</string>
+    <string name="what_calls">đọc %1$d cuộc gọi gần nhất</string>
+    <string name="what_call">gọi %1$s</string>
+    <string name="what_theme">chuyển giao diện điện thoại sang %1$s</string>
+    <string name="what_sh_read">đọc trên điện thoại: %1$s</string>
+    <string name="what_sh">chạy trên điện thoại (có thể thay đổi một số thứ): %1$s</string>
+    <string name="what_setting_put">đổi cài đặt %1$s từ %2$s thành %3$s</string>
+    <string name="what_app_disable">tắt ứng dụng %1$s (%2$s)</string>
+    <string name="what_app_enable">bật ứng dụng %1$s (%2$s)</string>
+</resources>

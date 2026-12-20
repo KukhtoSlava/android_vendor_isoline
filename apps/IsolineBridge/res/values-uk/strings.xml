@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">Міст Isoline</string>
+    <string name="confirm_title">Linux просить доступ</string>
+    <string name="confirm_message">Linux в Isoline Launcher (агент або скрипт) просить %1$s.</string>
+    <string name="confirm_once">Один раз</string>
+    <string name="confirm_always">Завжди</string>
+    <string name="confirm_deny">Заборонити</string>
+    <string name="what_setting">прочитати налаштування %1$s</string>
+    <string name="what_intent">відкрити %1$s у «%2$s»</string>
+    <string name="what_location">дізнатися ваше точне місцезнаходження</string>
+    <string name="what_usage">дізнатися, якими застосунками ви користувалися за останні %1$d год і скільки</string>
+    <string name="what_dump">прочитати системний звіт %1$s (у ньому можуть бути назви застосунків і облікових записів)</string>
+    <string name="what_calendar">прочитати календар на %1$d дн. уперед</string>
+    <string name="what_contacts_all">прочитати контакти</string>
+    <string name="what_contacts">знайти «%1$s» у контактах</string>
+    <string name="what_sms_list">прочитати останні SMS (%1$d)</string>
+    <string name="what_sms_list_from">прочитати останні SMS (%1$d) з %2$s</string>
+    <string name="what_sms_send">надіслати SMS на %1$s: «%2$s» (%3$d SMS)</string>
+    <string name="what_calls">прочитати останні дзвінки (%1$d)</string>
+    <string name="what_call">зателефонувати %1$s</string>
+    <string name="what_theme">перемкнути тему телефона на «%1$s»</string>
+    <string name="what_sh_read">прочитати на телефоні: %1$s</string>
+    <string name="what_sh">виконати на телефоні (може щось змінити): %1$s</string>
+    <string name="what_setting_put">змінити налаштування %1$s з %2$s на %3$s</string>
+    <string name="what_app_disable">вимкнути застосунок «%1$s» (%2$s)</string>
+    <string name="what_app_enable">увімкнути застосунок «%1$s» (%2$s)</string>
+</resources>

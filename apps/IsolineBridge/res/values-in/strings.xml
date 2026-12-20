@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">Jembatan Isoline</string>
+    <string name="confirm_title">Linux meminta akses</string>
+    <string name="confirm_message">Linux di Isoline Launcher (agen atau skrip) meminta untuk %1$s.</string>
+    <string name="confirm_once">Sekali</string>
+    <string name="confirm_always">Selalu</string>
+    <string name="confirm_deny">Tolak</string>
+    <string name="what_setting">membaca setelan %1$s</string>
+    <string name="what_intent">membuka %1$s di %2$s</string>
+    <string name="what_location">membaca lokasi tepat Anda</string>
+    <string name="what_usage">membaca aplikasi apa yang Anda pakai dalam %1$d jam terakhir dan berapa lama</string>
+    <string name="what_dump">membaca laporan sistem %1$s (bisa menyebut aplikasi dan akun)</string>
+    <string name="what_calendar">membaca kalender untuk %1$d hari ke depan</string>
+    <string name="what_contacts_all">membaca kontak</string>
+    <string name="what_contacts">mencari “%1$s” di kontak</string>
+    <string name="what_sms_list">membaca %1$d SMS terakhir</string>
+    <string name="what_sms_list_from">membaca %1$d SMS terakhir dengan %2$s</string>
+    <string name="what_sms_send">mengirim SMS ke %1$s: “%2$s” (%3$d SMS)</string>
+    <string name="what_calls">membaca %1$d panggilan terakhir</string>
+    <string name="what_call">menelepon %1$s</string>
+    <string name="what_theme">mengganti tema ponsel ke %1$s</string>
+    <string name="what_sh_read">membaca di ponsel: %1$s</string>
+    <string name="what_sh">menjalankan di ponsel (bisa mengubah sesuatu): %1$s</string>
+    <string name="what_setting_put">mengubah setelan %1$s dari %2$s menjadi %3$s</string>
+    <string name="what_app_disable">menonaktifkan aplikasi %1$s (%2$s)</string>
+    <string name="what_app_enable">mengaktifkan aplikasi %1$s (%2$s)</string>
+</resources>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">Ponte Isoline</string>
+    <string name="confirm_title">O Linux pede acesso</string>
+    <string name="confirm_message">O Linux no Isoline Launcher (o agente ou um script) pede para %1$s.</string>
+    <string name="confirm_once">Uma vez</string>
+    <string name="confirm_always">Sempre</string>
+    <string name="confirm_deny">Negar</string>
+    <string name="what_setting">ler a configuração %1$s</string>
+    <string name="what_intent">abrir %1$s em %2$s</string>
+    <string name="what_location">ler sua localização exata</string>
+    <string name="what_usage">ler quais apps você usou nas últimas %1$d horas e por quanto tempo</string>
+    <string name="what_dump">ler o relatório do sistema %1$s (ele pode citar apps e contas)</string>
+    <string name="what_calendar">ler sua agenda dos próximos %1$d dias</string>
+    <string name="what_contacts_all">ler seus contatos</string>
+    <string name="what_contacts">procurar “%1$s” nos seus contatos</string>
+    <string name="what_sms_list">ler suas últimas %1$d SMS</string>
+    <string name="what_sms_list_from">ler suas últimas %1$d SMS com %2$s</string>
+    <string name="what_sms_send">enviar uma SMS para %1$s: “%2$s” (%3$d SMS)</string>
+    <string name="what_calls">ler suas últimas %1$d chamadas</string>
+    <string name="what_call">ligar para %1$s</string>
+    <string name="what_theme">mudar o tema do telefone para %1$s</string>
+    <string name="what_sh_read">ler no telefone: %1$s</string>
+    <string name="what_sh">executar no telefone (pode alterar coisas): %1$s</string>
+    <string name="what_setting_put">mudar a configuração %1$s de %2$s para %3$s</string>
+    <string name="what_app_disable">desativar o app %1$s (%2$s)</string>
+    <string name="what_app_enable">ativar o app %1$s (%2$s)</string>
+</resources>

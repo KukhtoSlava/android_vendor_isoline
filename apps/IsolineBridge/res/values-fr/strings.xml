@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">Pont Isoline</string>
+    <string name="confirm_title">Linux demande un accès</string>
+    <string name="confirm_message">Linux dans Isoline Launcher (l’agent ou un script) demande à %1$s.</string>
+    <string name="confirm_once">Une fois</string>
+    <string name="confirm_always">Toujours</string>
+    <string name="confirm_deny">Refuser</string>
+    <string name="what_setting">lire le réglage %1$s</string>
+    <string name="what_intent">ouvrir %1$s dans %2$s</string>
+    <string name="what_location">lire votre position exacte</string>
+    <string name="what_usage">lire quelles applis vous avez utilisées ces %1$d dernières heures et combien de temps</string>
+    <string name="what_dump">lire le rapport système %1$s (il peut nommer des applis et des comptes)</string>
+    <string name="what_calendar">lire ton agenda des %1$d prochains jours</string>
+    <string name="what_contacts_all">lire tes contacts</string>
+    <string name="what_contacts">chercher « %1$s » dans tes contacts</string>
+    <string name="what_sms_list">lire tes %1$d derniers SMS</string>
+    <string name="what_sms_list_from">lire tes %1$d derniers SMS avec %2$s</string>
+    <string name="what_sms_send">envoyer un SMS à %1$s : « %2$s » (%3$d SMS)</string>
+    <string name="what_calls">lire tes %1$d derniers appels</string>
+    <string name="what_call">appeler %1$s</string>
+    <string name="what_theme">passer le thème du téléphone en %1$s</string>
+    <string name="what_sh_read">lire sur le téléphone : %1$s</string>
+    <string name="what_sh">exécuter sur le téléphone (peut modifier des choses) : %1$s</string>
+    <string name="what_setting_put">changer le paramètre %1$s de %2$s à %3$s</string>
+    <string name="what_app_disable">désactiver l’appli %1$s (%2$s)</string>
+    <string name="what_app_enable">activer l’appli %1$s (%2$s)</string>
+</resources>

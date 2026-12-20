@@ -1,0 +1,22 @@
+// Isoline shell service: runs commands for the Isoline bridge as the shell user, the way
+// adb shell does, after the bridge has asked the user.
+
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+cc_binary {
+    name: "isoline_shelld",
+    system_ext_specific: true,
+    srcs: ["main.cpp"],
+    init_rc: ["isoline_shelld.rc"],
+    shared_libs: [
+        "libbase",
+        "libcutils",
+        "liblog",
+    ],
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+}

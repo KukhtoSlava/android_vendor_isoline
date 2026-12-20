@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">Isoline bridge</string>
+    <string name="confirm_title">Linux asks for access</string>
+    <!-- %1$s: what is asked, e.g. "read the setting secure/android_id". -->
+    <string name="confirm_message">Linux in Isoline Launcher (the agent or a script) asks to %1$s.</string>
+    <string name="confirm_once">Allow once</string>
+    <string name="confirm_always">Always</string>
+    <string name="confirm_deny">Deny</string>
+    <!-- %1$s: table/key. -->
+    <string name="what_setting">read the setting %1$s</string>
+    <!-- %1$s: the link or action, %2$s: the app that opens it. -->
+    <string name="what_intent">open %1$s in %2$s</string>
+    <string name="what_location">read your precise location</string>
+    <!-- %1$d: hours. -->
+    <string name="what_usage">read which apps you used in the last %1$d hours and for how long</string>
+    <!-- %1$s: the dumpsys service, e.g. batterystats. -->
+    <string name="what_dump">read the system report %1$s (it can name apps and accounts)</string>
+    <!-- %1$s: table/key, %2$s: the value now, %3$s: the new value. -->
+    <string name="what_calendar">read your calendar for the next %1$d days</string>
+    <string name="what_contacts_all">read your contacts</string>
+    <string name="what_contacts">look up “%1$s” in your contacts</string>
+    <string name="what_sms_list">read your last %1$d text messages</string>
+    <string name="what_sms_list_from">read your last %1$d text messages with %2$s</string>
+    <string name="what_sms_send">send a text to %1$s: “%2$s” (%3$d SMS)</string>
+    <string name="what_calls">read your last %1$d calls</string>
+    <string name="what_call">call %1$s</string>
+    <string name="what_theme">switch the phone to the %1$s theme</string>
+    <string name="what_sh_read">read on the phone: %1$s</string>
+    <string name="what_sh">run on the phone (it can change things): %1$s</string>
+    <string name="what_setting_put">change the setting %1$s from %2$s to %3$s</string>
+    <!-- %1$s: the app's name, %2$s: its package. -->
+    <string name="what_app_disable">turn off the app %1$s (%2$s)</string>
+    <!-- %1$s: the app's name, %2$s: its package. -->
+    <string name="what_app_enable">turn on the app %1$s (%2$s)</string>
+</resources>

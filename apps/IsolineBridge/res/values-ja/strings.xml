@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The Isoline Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">Isoline ブリッジ</string>
+    <string name="confirm_title">Linux がアクセスを求めています</string>
+    <string name="confirm_message">Isoline Launcher の Linux(エージェントまたはスクリプト)が次の操作を求めています: %1$s</string>
+    <string name="confirm_once">今回のみ</string>
+    <string name="confirm_always">常に許可</string>
+    <string name="confirm_deny">拒否</string>
+    <string name="what_setting">設定 %1$s の読み取り</string>
+    <string name="what_intent">%1$s を %2$s で開く</string>
+    <string name="what_location">正確な現在地を読み取る</string>
+    <string name="what_usage">過去 %1$d 時間に使ったアプリと使用時間を読み取る</string>
+    <string name="what_dump">システムレポート %1$s を読み取る（アプリ名やアカウント名が含まれることがあります）</string>
+    <string name="what_calendar">今後 %1$d 日間のカレンダーを読む</string>
+    <string name="what_contacts_all">連絡先を読む</string>
+    <string name="what_contacts">連絡先で「%1$s」を探す</string>
+    <string name="what_sms_list">最新の SMS %1$d 件を読む</string>
+    <string name="what_sms_list_from">%2$s との最新の SMS %1$d 件を読む</string>
+    <string name="what_sms_send">%1$s に SMS を送る:「%2$s」 (%3$d SMS)</string>
+    <string name="what_calls">最新の通話 %1$d 件を読む</string>
+    <string name="what_call">%1$s に電話をかける</string>
+    <string name="what_theme">スマートフォンのテーマを %1$s に切り替える</string>
+    <string name="what_sh_read">スマホで読み取る: %1$s</string>
+    <string name="what_sh">スマホで実行する（何かを変更することがあります）: %1$s</string>
+    <string name="what_setting_put">設定 %1$s を %2$s から %3$s に変更する</string>
+    <string name="what_app_disable">アプリ %1$s（%2$s）を無効にする</string>
+    <string name="what_app_enable">アプリ %1$s（%2$s）を有効にする</string>
+</resources>
