@@ -1,0 +1,21 @@
+//
+// Copyright (C) 2026 The Isoline Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// Isoline Drive: the driving mode launcher, built with Gradle from vendor/isoline-drive
+// (GPL-3.0). The APK is not in git: run build-apk.sh.
+android_app_import {
+    name: "IsolineDrive",
+    apk: "IsolineDrive.apk",
+    certificate: "platform",
+    privileged: true,
+    system_ext_specific: true,
+    dex_preopt: {
+        enabled: true,
+    },
+    required: [
+        "privapp-permissions-isoline-drive.xml",
+        "default-permissions-isoline-drive.xml",
+    ],
+}
